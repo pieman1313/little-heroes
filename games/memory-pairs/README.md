@@ -1,6 +1,6 @@
 # Memory Pairs: "Hero Friends"
 
-**Status:** Not started
+**Status:** Done
 
 Flip cards to find matching pairs, and gather a team of hero friends.
 
@@ -65,12 +65,12 @@ Rate each round for `useProgress`, counting a turn as two flips:
 
 ## Acceptance criteria
 
-- [ ] Plays start to finish without words; a first-time player gets it from the hint hand.
-- [ ] Never more than two cards face up; fast tapping can't break the state.
-- [ ] Levels 1–5 as specified; levels change through `useProgress`, and the parent can set one.
-- [ ] Photos from the `cards` slot appear on cards when assigned, and heroes fill the rest.
+- [x] Plays start to finish without words; a first-time player gets it from the hint hand.
+- [x] Never more than two cards face up; fast tapping can't break the state.
+- [x] Levels 1–5 as specified; levels change through `useProgress`, and the parent can set one.
+- [x] Photos from the `cards` slot appear on cards when assigned, and heroes fill the rest.
 - [ ] Flips and fly-outs are smooth on an iPad.
-- [ ] Unit tests for the reducer, the rating and the deal; an e2e test that finds every pair at level 1 with a fixed seed.
+- [x] Unit tests for the reducer, the rating and the deal; an e2e test that finds every pair at level 1 with a fixed seed.
 
 ## Not in v1
 

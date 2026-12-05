@@ -1,20 +1,46 @@
-import { GameStage, HomeButton, SleepingHero, theme, type GameProps } from '@kit';
-import { Tile } from './Tile';
+import './memory-pairs.css';
+import { useState } from 'react';
+import {
+  GameStage,
+  HomeButton,
+  useGameSettings,
+  usePictures,
+  useProgress,
+  type GameProps,
+} from '@kit';
+import { palette } from './heroes';
+import { LEVELS } from './levels';
+import { Park } from './Park';
+import { useLoadedPhotos } from './photos';
+import { Round } from './Round';
 
-/** Coming soon: the world's picture, a sleeping hero and the home button. */
+const GAME_ID = 'memory-pairs';
+
+/** Sky above, meadow below, so the safe-area edges match the park. */
+const BACKGROUND = `linear-gradient(${palette.park} 50%, ${palette.meadow} 50%)`;
+
+/** Memory Pairs, "Hero Friends": flip cards to find pairs and gather a team of heroes. */
 export default function Game({ exit }: GameProps) {
+  const { level, recordRound } = useProgress(GAME_ID, LEVELS.length);
+  const photos = useLoadedPhotos(usePictures(GAME_ID, 'cards'));
+  const [settings, updateSettings] = useGameSettings(GAME_ID, { introduced: false });
+  const [round, setRound] = useState(0);
+
   return (
-    <GameStage background="#8fd6ff">
-      <div style={{ position: 'absolute', inset: 0, opacity: 0.55 }}>
-        <Tile />
-      </div>
-      <div style={{ position: 'absolute', inset: '18% 20% 8%' }} data-testid="coming-soon">
-        <SleepingHero
-          color={theme.colors.skyDeep}
-          accent={theme.colors.coral}
-          style={{ width: '100%', height: '100%' }}
+    <GameStage background={BACKGROUND}>
+      <Park />
+      {photos && (
+        <Round
+          key={round}
+          level={level}
+          photos={photos}
+          intro={!settings.introduced}
+          onIntroShown={() => updateSettings({ introduced: true })}
+          onFinished={recordRound}
+          onPlayAgain={() => setRound((n) => n + 1)}
+          exit={exit}
         />
-      </div>
+      )}
       <HomeButton onExit={exit} />
     </GameStage>
   );

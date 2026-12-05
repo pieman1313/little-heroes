@@ -1,0 +1,351 @@
+/* Memory Pairs. Every class starts with mp- so it can't collide with the kit or other games. */
+
+.mp-park {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mp-round {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- Cards ---------------------------------------------------------------------------- */
+
+.mp-card {
+  /* How long a flip takes. */
+  --mp-flip: 300ms;
+  position: absolute;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* The pair being found flies above the other cards. */
+.mp-card[data-cheer='true'] {
+  z-index: 5;
+}
+
+.mp-card[data-matched='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mp-card__pop {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  perspective: 900px;
+  animation: mp-deal 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--mp-deal-delay, 0ms);
+}
+
+/* The flip: a CSS 3D turn. The easing is symmetric, so the card is edge-on at half time. */
+.mp-card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform var(--mp-flip) cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.mp-card[data-up='true'] .mp-card__inner {
+  transform: rotateY(180deg);
+}
+
+.mp-card__side {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 5px solid #1d2440;
+  border-radius: var(--mp-radius, 20px);
+  box-shadow: 0 6px 0 rgba(29, 36, 64, 0.22);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Each side also hides itself when the card is edge-on, for engines that render the
+     turn without 3D backface culling (no GPU compositing). */
+  transition: visibility 0s linear calc(var(--mp-flip) / 2);
+}
+
+.mp-card__back {
+  background: #3a9fe0;
+}
+
+.mp-card__face {
+  visibility: hidden;
+  background: #fff8ec;
+  transform: rotateY(180deg);
+}
+
+.mp-card[data-up='true'] .mp-card__face {
+  visibility: visible;
+}
+
+.mp-card[data-up='true'] .mp-card__back {
+  visibility: hidden;
+}
+
+.mp-card-back {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A hero stands in front of a soft circle of their own color. */
+.mp-face-hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mp-face-hero::before {
+  content: '';
+  position: absolute;
+  top: 9%;
+  left: 13%;
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  background: var(--mp-tint);
+  opacity: 0.3;
+}
+
+.mp-face-hero .mp-hero {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 94%;
+  overflow: visible;
+}
+
+/* A photo fills the card inside its rounded frame. */
+.mp-photo {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: calc(var(--mp-radius, 20px) - 9px);
+  object-fit: cover;
+}
+
+/* Help after a few misses: the partner glows gently, twice, then fades. */
+.mp-card__glow {
+  position: absolute;
+  z-index: 0;
+  inset: -12px;
+  border-radius: calc(var(--mp-radius, 20px) + 12px);
+  background: rgba(255, 210, 63, 0.6);
+  box-shadow: 0 0 26px 10px rgba(255, 210, 63, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  animation: mp-glow 2400ms ease-in-out both;
+}
+
+/* The hero waves: on a found pair, and now and then in the line-up. */
+.mp-hero__arm {
+  transform-box: view-box;
+  transform-origin: 64.17% 56%;
+}
+
+.mp-card[data-cheer='true'] .mp-hero__arm {
+  animation: mp-wave 900ms ease-in-out;
+}
+
+/* ---- Team line-up ---------------------------------------------------------------------- */
+
+.mp-lineup {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mp-spot {
+  position: absolute;
+}
+
+/* An empty spot is a dashed outline on the grass: the goal is visible from the start. */
+.mp-spot__ground {
+  position: absolute;
+  bottom: 0;
+  left: 13%;
+  width: 74%;
+  height: 18px;
+  box-sizing: border-box;
+  border: 3px dashed rgba(29, 36, 64, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.mp-spot[data-filled='true'] .mp-spot__ground {
+  border-color: transparent;
+  background: rgba(29, 36, 64, 0.18);
+}
+
+.mp-member {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  animation: mp-land 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mp-member__hero {
+  display: block;
+  width: var(--mp-figure-width);
+  height: var(--mp-figure);
+  overflow: visible;
+}
+
+.mp-member__hero .mp-hero__arm {
+  animation: mp-wave-sometimes 7s ease-in-out infinite;
+  animation-delay: var(--mp-wave-delay, 0s);
+}
+
+.mp-member__badge {
+  display: block;
+  box-sizing: border-box;
+  width: var(--mp-badge);
+  height: var(--mp-badge);
+  margin-bottom: 6px;
+  border: 5px solid #ffffff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #1d2440,
+    0 7px 0 4px rgba(29, 36, 64, 0.22);
+  object-fit: cover;
+}
+
+/* The last pair: everyone jumps and cheers, one after the other. */
+.mp-lineup[data-cheer='true'] .mp-member {
+  animation: mp-cheer 520ms ease-in-out 3 both;
+  animation-delay: var(--mp-cheer-delay, 0ms);
+}
+
+.mp-lineup[data-cheer='true'] .mp-member__hero .mp-hero__arm {
+  animation: mp-wave 520ms ease-in-out 3;
+}
+
+/* ---- Motion ------------------------------------------------------------------------------ */
+
+@keyframes mp-deal {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes mp-land {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mp-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  60% {
+    transform: rotate(-22deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mp-wave-sometimes {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+  84%,
+  92% {
+    transform: rotate(-22deg);
+  }
+  88% {
+    transform: rotate(10deg);
+  }
+  96% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mp-cheer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-30px) scale(1.05);
+  }
+  75% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+
+@keyframes mp-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes mp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Calmer motion: no pops, jumps or waves, and quicker flips. */
+@media (prefers-reduced-motion: reduce) {
+  .mp-card__pop {
+    animation: none;
+  }
+
+  .mp-card {
+    --mp-flip: 150ms;
+  }
+
+  .mp-member,
+  .mp-lineup[data-cheer='true'] .mp-member {
+    animation: mp-fade-in 200ms ease-out both;
+  }
+
+  .mp-card[data-cheer='true'] .mp-hero__arm,
+  .mp-member__hero .mp-hero__arm,
+  .mp-lineup[data-cheer='true'] .mp-member__hero .mp-hero__arm {
+    animation: none;
+  }
+}
