@@ -46,6 +46,19 @@
   animation: dtr-blink 700ms steps(1, end) infinite;
 }
 
+/* Where the finger left the road: a soft light on the road's edge, breathing slowly until the
+   finger is back at the car, then fading away. Never red, never a flash. */
+.dtr-exit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dtr-exit 1.2s ease-in-out infinite;
+}
+
+.dtr-exit--back {
+  opacity: 0.6;
+  animation: dtr-fade-out 600ms ease-out forwards;
+}
+
 .dtr-star {
   transform-box: fill-box;
   transform-origin: center;
@@ -98,6 +111,18 @@
   100% {
     opacity: 0;
     transform: scale(1.15);
+  }
+}
+
+@keyframes dtr-exit {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.1);
   }
 }
 
@@ -168,6 +193,15 @@
   }
 
   .dtr-star--taken {
+    animation: dtr-fade-out 250ms ease-out forwards;
+  }
+
+  .dtr-exit {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .dtr-exit--back {
     animation: dtr-fade-out 250ms ease-out forwards;
   }
 

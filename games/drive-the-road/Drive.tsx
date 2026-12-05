@@ -17,14 +17,13 @@ import {
   useReducedMotion,
   useStageSize,
   type Point,
-  type RoundResult,
 } from '@kit';
 import { CHEVRON, COLORS, GarageArt, StarArt } from './art';
 import { CarArt } from './Car';
 import type { Engine } from './engine';
 import { layoutShape, pathAlong } from './layout';
 import { measureStrokes } from './measure';
-import { expectedMs, rateShape } from './rating';
+import { expectedMs, shapeOutcome, type ShapeOutcome } from './rating';
 import type { Shape } from './rounds';
 import {
   canGrab,
@@ -33,6 +32,7 @@ import {
   drive,
   headingAt,
   isFinished,
+  nearestInWindow,
   pointAt,
   rulesFor,
   START,
@@ -89,7 +89,15 @@ export interface DriveProps {
   engine: RefObject<Engine | null>;
   /** Show the hint hand soon after the shape appears. */
   hintOnStart: boolean;
-  onDone: (result: RoundResult) => void;
+  onDone: (outcome: ShapeOutcome) => void;
+}
+
+/** Where the finger left the road: a soft light there until the finger is back at the car. */
+interface ExitMark {
+  at: Point;
+  key: number;
+  /** The finger is back: the light fades away. */
+  back: boolean;
 }
 
 /**
@@ -116,6 +124,7 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
   const [offRoad, setOffRoad] = useState(false);
   const [collected, setCollected] = useState<ReadonlySet<string>>(() => new Set());
   const [hint, setHint] = useState<{ key: number; path: Point[] } | null>(null);
+  const [exit, setExit] = useState<ExitMark | null>(null);
   const [garageOpen, setGarageOpen] = useState(false);
   const [parked, setParked] = useState(false);
 
@@ -137,6 +146,8 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
   const placed = useRef(false);
   /** When a tap missed the car: it bounces to show where to start. */
   const bouncedAt = useRef(-Infinity);
+  /** The latest exit mark, so a fading one doesn't remove a newer one. */
+  const exitKey = useRef(0);
   const pointer = useRef<number | null>(null);
   const motion = useRef<Motion | null>(null);
   const finishing = useRef(false);
@@ -182,6 +193,7 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
     const here: Pose = { x: p.x, y: p.y, angle: p.angle, scale: 1, opacity: 1 };
     stats.current.departures += state.current.departures;
     state.current = START;
+    setExit(null);
     const next = tracks[stroke + 1];
     if (next) {
       const start = pointAt(next, 0);
@@ -206,7 +218,7 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
       return;
     }
     const elapsed = now - stats.current.startedAt - stats.current.hopMs;
-    const result = rateShape(
+    const outcome = shapeOutcome(
       stats.current.departures,
       elapsed,
       expectedMs(tracks.map((track) => track.length)),
@@ -232,7 +244,7 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
             setParked(true);
             setPhase('done');
             sfx.play('fanfare');
-            later(() => onDone(result), CHEER_MS);
+            later(() => onDone(outcome), CHEER_MS);
           },
         };
       },
@@ -330,13 +342,17 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
     };
   }, []);
 
-  // Hazard lights tick while his finger is off the road.
+  // Off the road, the car calls the finger back: a gentle bounce now and then, while its glow
+  // pulses and its hazard lights blink.
   useEffect(() => {
-    if (!offRoad || !dragging) return;
-    sfx.play('tick', 0.35);
-    const id = window.setInterval(() => sfx.play('tick', 0.35), 700);
+    if (!offRoad || phase !== 'play') return;
+    const bounce = () => {
+      bouncedAt.current = performance.now();
+    };
+    bounce();
+    const id = window.setInterval(bounce, 1400);
     return () => window.clearInterval(id);
-  }, [offRoad, dragging]);
+  }, [offRoad, phase]);
 
   // ---- Hints -------------------------------------------------------------------------------
 
@@ -378,13 +394,49 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
     setDragging(false);
   };
 
+  /** The finger just left the road: light up the road's edge where it went off. */
+  const leftTheRoad = (before: DriveState, finger: Point) => {
+    const track = tracks[stroke];
+    if (!track) return;
+    const near = nearestInWindow(
+      track,
+      finger,
+      before.progress - rules.behind,
+      before.progress + rules.ahead,
+    );
+    const on = track.points[near.index] ?? finger;
+    const away = Math.max(1, distance(on, finger));
+    const edge = roadWidth / 2;
+    exitKey.current = performance.now();
+    setExit({
+      at: {
+        x: on.x + ((finger.x - on.x) / away) * edge,
+        y: on.y + ((finger.y - on.y) / away) * edge,
+      },
+      key: exitKey.current,
+      back: false,
+    });
+    sfx.play('boing', 0.4);
+  };
+
+  /** The finger is back at the car: the light where it left fades away. */
+  const backOnTheRoad = () => {
+    const key = exitKey.current;
+    setExit((mark) => (mark?.key === key ? { ...mark, back: true } : mark));
+    later(() => setExit((mark) => (mark?.key === key ? null : mark)), 700);
+  };
+
   const follow = (finger: Point) => {
     const track = tracks[stroke];
     if (!track) return;
     const before = state.current;
     const next = drive(before, track, rules, finger);
     state.current = next;
-    if (next.onRoad !== before.onRoad) setOffRoad(!next.onRoad);
+    if (next.onRoad !== before.onRoad) {
+      setOffRoad(!next.onRoad);
+      if (next.onRoad) backOnTheRoad();
+      else leftTheRoad(before, finger);
+    }
     if (next.onRoad && isFinished(next, track, rules)) {
       state.current = { ...next, progress: track.length };
       finishing.current = true;
@@ -420,6 +472,7 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
     }
     stats.current.misses = 0;
     if (!stats.current.startedAt) stats.current.startedAt = performance.now();
+    if (!state.current.onRoad) backOnTheRoad();
     state.current = { ...state.current, onRoad: true };
     setDragging(true);
     setOffRoad(false);
@@ -584,6 +637,19 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
           )}
         </g>
 
+        {exit && (
+          <circle
+            key={exit.key}
+            data-testid="exit-glow"
+            data-back={exit.back}
+            className={exit.back ? 'dtr-exit dtr-exit--back' : 'dtr-exit'}
+            cx={exit.at.x}
+            cy={exit.at.y}
+            r={roadWidth * 0.42}
+            fill={COLORS.halo}
+          />
+        )}
+
         <g>
           {layout.stars.flat().map((star) => (
             <g
@@ -618,7 +684,7 @@ export function Drive({ shape, roadWidth, picture, engine, hintOnStart, onDone }
         )}
 
         <g ref={car} data-testid="car" data-state={carState} data-on-road={!offRoad}>
-          {phase === 'play' && !dragging && (
+          {phase === 'play' && (!dragging || offRoad) && (
             <circle className="dtr-halo" r={rules.grab / carScale} fill={COLORS.halo} />
           )}
           <CarArt beams={!parked} hazards={offRoad && phase === 'play'} />

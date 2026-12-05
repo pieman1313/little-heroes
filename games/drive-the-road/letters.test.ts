@@ -96,13 +96,23 @@ describe('the stroke alphabet', () => {
     expect(turning(points, 0.4)).toBeLessThan(-45);
   });
 
-  it.each(['c-curve', 'circle'] as const)('the %s curves anticlockwise all the way', (shape) => {
-    const { points } = samplePathData(SHAPES[shape][0]);
+  it.each([
+    ['c-curve', 0],
+    ['circle', 0],
+    ['cup', 0],
+    ['circles', 0],
+    ['circles', 1],
+  ] as const)('the %s (stroke %i) curves anticlockwise all the way', (shape, stroke) => {
+    const { points } = samplePathData(SHAPES[shape][stroke]!);
     expect(turning(points)).toBeLessThan(-150);
   });
 
-  it('starts the circle at the top', () => {
-    const { points } = samplePathData(SHAPES.circle[0]);
+  it.each([
+    ['circle', 0],
+    ['circles', 0],
+    ['circles', 1],
+  ] as const)('starts the %s (stroke %i) at the top', (shape, stroke) => {
+    const { points } = samplePathData(SHAPES[shape][stroke]!);
     const ys = points.map((p) => p.y);
     expect(points[0]!.y).toBeCloseTo(Math.min(...ys), 3);
   });

@@ -13,6 +13,11 @@ export function expectedMs(roadLengths: readonly number[]): number {
   );
 }
 
+/** Whether a shape took more than 3 × its expected time. */
+export function isSlow(elapsedMs: number, expected: number): boolean {
+  return elapsedMs > 3 * expected;
+}
+
 /**
  * How a shape went:
  *
@@ -22,7 +27,28 @@ export function expectedMs(roadLengths: readonly number[]): number {
  * - `ok`: anything else.
  */
 export function rateShape(departures: number, elapsedMs: number, expected: number): RoundResult {
-  if (departures >= 6 || elapsedMs > 3 * expected) return 'hard';
+  if (departures >= 6 || isSlow(elapsedMs, expected)) return 'hard';
   if (departures < 2) return 'great';
   return 'ok';
+}
+
+/** How a shape went, for the round's rating and the note about it for grown-ups. */
+export interface ShapeOutcome {
+  result: RoundResult;
+  /** How many times the finger left the road. */
+  departures: number;
+  /** It took more than 3 × its expected time. */
+  slow: boolean;
+}
+
+export function shapeOutcome(
+  departures: number,
+  elapsedMs: number,
+  expected: number,
+): ShapeOutcome {
+  return {
+    result: rateShape(departures, elapsedMs, expected),
+    departures,
+    slow: isSlow(elapsedMs, expected),
+  };
 }

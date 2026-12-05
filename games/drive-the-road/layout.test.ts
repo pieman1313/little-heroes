@@ -11,7 +11,7 @@ import {
 } from './layout';
 import { LETTERS } from './letters';
 import { PLANS, ROAD_WIDTH } from './rounds';
-import { SHAPES } from './shapes';
+import { SHAPES, type ShapeName } from './shapes';
 import { samplePathData, samplePolyline, trackOf } from './testing';
 import { distance, pointAt } from './track';
 
@@ -24,12 +24,35 @@ const IPADS = [
 const measure = (strokes: readonly string[]): MeasuredStroke[] =>
   strokes.map((d) => samplePathData(d));
 
+/**
+ * The road widths a shape is driven at: those of its own level, of later levels that bring it
+ * back to warm up, and of the level before when it's that level's first try at the next.
+ */
+function widthsFor(name: ShapeName): number[] {
+  const widths = new Set<number>();
+  PLANS.forEach((plan, i) => {
+    if (plan.kind !== 'shapes') return;
+    const earlier = PLANS.slice(0, i).flatMap((p) => (p.kind === 'shapes' ? p.own : []));
+    const next = PLANS[i + 1];
+    if (
+      plan.own.includes(name) ||
+      (plan.review > 0 && earlier.includes(name)) ||
+      (plan.preview && next?.kind === 'shapes' && next.own[0] === name)
+    ) {
+      widths.add(plan.roadWidth);
+    }
+  });
+  return [...widths];
+}
+
 /** Every shape and letter with the road widths it's driven at. */
 const CASES = [
-  ...PLANS.flatMap((plan) =>
-    plan.kind === 'shapes'
-      ? plan.names.map((name) => ({ name, strokes: SHAPES[name], roadWidth: plan.roadWidth }))
-      : [],
+  ...(Object.keys(SHAPES) as ShapeName[]).flatMap((name) =>
+    widthsFor(name).map((roadWidth) => ({
+      name: `${name} at ${roadWidth} px`,
+      strokes: SHAPES[name],
+      roadWidth,
+    })),
   ),
   ...Object.entries(LETTERS).flatMap(([letter, strokes]) =>
     [ROAD_WIDTH.medium, ROAD_WIDTH.narrow].map((roadWidth) => ({

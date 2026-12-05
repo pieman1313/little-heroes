@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeName, normalizeWords, random, type Profile } from '@kit';
 import game from './index';
-import { buildRound, LEVEL_COUNT, PLANS, ROAD_WIDTH, type Round } from './rounds';
+import { LEVEL_NAMES } from './levels';
+import { buildRound, LEVEL_COUNT, PLANS, ROAD_WIDTH, type Round, type ShapesPlan } from './rounds';
+import { SHAPES, type ShapeName } from './shapes';
 
 const profile = (childName = '', words: string[] = []): Profile => ({
   childName: normalizeName(childName),
@@ -24,10 +26,36 @@ function rounds(level: number, who: Profile, count: number): string[] {
   return out;
 }
 
+/** The shapes plan of a level (1–5). */
+function shapesPlan(level: number): ShapesPlan {
+  const plan = PLANS[level - 1];
+  if (plan?.kind !== 'shapes') throw new Error(`Level ${level} isn't a shapes level`);
+  return plan;
+}
+
+/** Shape rounds one after another at a level, each starting where the last one stopped. */
+function shapeRounds(level: number, count: number, seed = 0): string[][] {
+  const out: string[][] = [];
+  let cursor = 0;
+  const rng = random(seed);
+  for (let i = 0; i < count; i++) {
+    const next = buildRound(level, profile(), rng, cursor);
+    out.push(next.round.shapes.map((shape) => shape.id));
+    cursor = next.cursor;
+  }
+  return out;
+}
+
 describe('levels', () => {
   it('has one plan per level the parent sees', () => {
     expect(LEVEL_COUNT).toBe(7);
-    expect(game.levels).toHaveLength(LEVEL_COUNT);
+    expect(LEVEL_NAMES).toHaveLength(LEVEL_COUNT);
+    expect(game.levels).toEqual(LEVEL_NAMES);
+  });
+
+  it('drives every shape at some level, each at one level only', () => {
+    const own = PLANS.flatMap((plan) => (plan.kind === 'shapes' ? plan.own : []));
+    expect([...own].sort()).toEqual(Object.keys(SHAPES).sort());
   });
 
   it('narrows the road from very wide to narrow', () => {
@@ -39,22 +67,66 @@ describe('levels', () => {
   });
 
   it.each([1, 2, 3, 4, 5])(
-    'level %i deals 4–6 of its own shapes, never twice in a row',
+    'level %i warms up with earlier shapes, then its own, then a first try at the next level',
     (level) => {
-      const plan = PLANS[level - 1]!;
-      if (plan.kind !== 'shapes') throw new Error('not a shapes level');
-      for (let seed = 0; seed < 20; seed++) {
-        const { round } = buildRound(level, profile(), random(seed));
-        expect(round.level).toBe(level);
-        expect(round.roadWidth).toBe(plan.roadWidth);
-        expect(round.shapes.length).toBeGreaterThanOrEqual(4);
-        expect(round.shapes.length).toBeLessThanOrEqual(6);
-        const ids = round.shapes.map((shape) => shape.id);
-        expect(new Set(ids)).toEqual(new Set(plan.names));
-        for (let i = 1; i < ids.length; i++) expect(ids[i]).not.toBe(ids[i - 1]);
+      const plan = shapesPlan(level);
+      const earlier = new Set<string>(
+        PLANS.slice(0, level - 1).flatMap((p) => (p.kind === 'shapes' ? p.own : [])),
+      );
+      const next = PLANS[level];
+      const preview = plan.preview && next?.kind === 'shapes' ? next.own[0] : undefined;
+      for (let seed = 0; seed < 10; seed++) {
+        const dealt = shapeRounds(level, 4, seed);
+        for (const ids of dealt) {
+          const review = ids.slice(0, plan.review);
+          const own = ids.slice(plan.review, plan.review + plan.ownPerRound);
+          const rest = ids.slice(plan.review + plan.ownPerRound);
+          for (const id of review) expect(earlier.has(id), id).toBe(true);
+          for (const id of own) expect(plan.own).toContain(id);
+          expect(rest).toEqual(preview ? [preview] : []);
+          // Never the same shape twice in a round, so never twice in a row.
+          expect(new Set(ids).size).toBe(ids.length);
+        }
+        // Nor at the turn from one round to the next.
+        for (let i = 1; i < dealt.length; i++) {
+          expect(dealt[i]![0]).not.toBe(dealt[i - 1]!.at(-1));
+        }
       }
     },
   );
+
+  it('keeps rounds short at the low levels: 4 shapes up to level 3, then 5', () => {
+    const sizes = [1, 2, 3, 4, 5].map((level) => shapeRounds(level, 1)[0]!.length);
+    expect(sizes).toEqual([4, 4, 4, 5, 5]);
+    for (const level of [1, 2, 3, 4, 5]) {
+      const plan = shapesPlan(level);
+      expect(buildRound(level, profile(), random(1)).round.roadWidth).toBe(plan.roadWidth);
+      expect(plan.ownPerRound).toBeLessThanOrEqual(plan.own.length);
+    }
+  });
+
+  it('takes turns with the level’s own shapes, so all of them come round', () => {
+    const [first, second] = shapeRounds(1, 2);
+    const own = (ids: string[]) => new Set(ids.filter((id) => id !== 'waves'));
+    // The easiest three first, then the other three.
+    expect(own(first!)).toEqual(new Set<ShapeName>(['line-down', 'line-across', 'rails']));
+    expect(own(second!)).toEqual(new Set<ShapeName>(['fence', 'corner', 'steps']));
+    for (const level of [2, 3, 4, 5]) {
+      const plan = shapesPlan(level);
+      const seen = new Set(shapeRounds(level, plan.own.length).flat());
+      for (const id of plan.own) expect(seen.has(id), `${id} at level ${level}`).toBe(true);
+    }
+  });
+
+  it('ends level 1 rounds with a first wave', () => {
+    for (const ids of shapeRounds(1, 3)) expect(ids.at(-1)).toBe('waves');
+  });
+
+  it('labels shapes for grown-ups', () => {
+    const { round } = buildRound(3, profile(), random(5));
+    expect(round.unit).toBe('shape');
+    for (const shape of round.shapes) expect(shape.label).toMatch(/^[\p{L} -]+$/u);
+  });
 
   it('deals the same round for the same seed', () => {
     const a = buildRound(2, profile(), random('x')).round.shapes.map((s) => s.id);
@@ -66,11 +138,6 @@ describe('levels', () => {
     expect(buildRound(0, profile(), random(1)).round.level).toBe(1);
     expect(buildRound(12, profile(), random(1)).round.level).toBe(7);
   });
-
-  it('starts level 1 with lines across and down', () => {
-    const ids = buildRound(1, profile(), random(3)).round.shapes.map((s) => s.id);
-    expect(new Set(ids)).toEqual(new Set(['line-across', 'line-down']));
-  });
 });
 
 describe('level 6: the letters of his name', () => {
@@ -78,6 +145,8 @@ describe('level 6: the letters of his name', () => {
     const { round } = buildRound(6, profile('ștefan'), random(1));
     expect(spelled(round)).toBe('ȘTEFAN');
     expect(round.shapes[0]!.id).toBe('letter-Ș');
+    expect(round.shapes[0]!.label).toBe('letter Ș');
+    expect(round.unit).toBe('letter');
     expect(round.shapes[0]!.strokes).toHaveLength(2);
     expect(round.roadWidth).toBe(ROAD_WIDTH.medium);
   });

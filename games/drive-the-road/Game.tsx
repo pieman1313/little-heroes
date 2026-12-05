@@ -18,6 +18,8 @@ import {
 import { City, NIGHT } from './art';
 import { Drive } from './Drive';
 import { createEngine, type Engine } from './engine';
+import type { ShapeReport } from './notes';
+import type { ShapeOutcome } from './rating';
 import { buildRound, LEVEL_COUNT, type Round } from './rounds';
 
 const GAME_ID = 'drive-the-road';
@@ -59,6 +61,8 @@ function NightDrive({ exit }: GameProps) {
   const [rng] = useState(() => random());
   const [play, setPlay] = useState(() => nextPlay(level, profile, rng));
   const [done, setDone] = useState(0);
+  /** How each shape of the round went so far. */
+  const reports = useRef<ShapeReport[]>([]);
   const results = useRef<RoundResult[]>([]);
   const engine = useRef<Engine | null>(null);
 
@@ -76,14 +80,16 @@ function NightDrive({ exit }: GameProps) {
   const index = Math.min(done, shapes.length - 1);
   const shape = shapes[index];
 
-  const shapeDone = (result: RoundResult) => {
+  const shapeDone = (label: string, { result, departures, slow }: ShapeOutcome) => {
     results.current.push(result);
+    reports.current.push({ label, departures, slow });
     setDone(results.current.length);
     if (results.current.length === shapes.length) recordRound(averageResult(results.current));
   };
 
   const playAgain = () => {
     results.current = [];
+    reports.current = [];
     setPlay(nextPlay(level, profile, rng, play));
     setDone(0);
   };
@@ -108,7 +114,7 @@ function NightDrive({ exit }: GameProps) {
             }
             engine={engine}
             hintOnStart={index === 0}
-            onDone={shapeDone}
+            onDone={(outcome) => shapeDone(shape.label, outcome)}
           />
         )}
       </div>

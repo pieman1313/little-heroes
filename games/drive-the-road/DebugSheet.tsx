@@ -48,14 +48,14 @@ function Sheet({ kind }: { kind: 'letters' | 'shapes' }) {
         }))
       : PLANS.flatMap((plan) =>
           plan.kind === 'shapes'
-            ? plan.names.map((name) => ({
+            ? plan.own.map((name) => ({
                 label: name,
                 strokes: SHAPES[name],
                 roadWidth: plan.roadWidth,
               }))
             : [],
         );
-  const columns = kind === 'letters' ? 8 : 5;
+  const columns = kind === 'letters' ? 8 : 6;
   const rows = Math.ceil(items.length / columns);
   const left = 128;
   const top = 12;

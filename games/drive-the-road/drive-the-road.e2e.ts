@@ -83,29 +83,47 @@ function sideways(road: Point[], distance: number): Point {
   return { x: (-(b.y - a.y) / length) * distance, y: ((b.x - a.x) / length) * distance };
 }
 
+/**
+ * Drives the current shape by touch from road `from` on, road by road, until the garage opens.
+ * Each road waits for the car to be at its start, ready to drive.
+ */
+async function driveShape(page: Page, from = 0): Promise<void> {
+  const drive = page.getByTestId('drive');
+  const strokes = Number(await drive.getAttribute('data-strokes'));
+  for (let stroke = from; stroke < strokes; stroke++) {
+    await expect(drive).toHaveAttribute('data-stroke', String(stroke));
+    await expect(drive).toHaveAttribute('data-phase', 'play');
+    await touchDrag(page, (await activeRoad(page)).client);
+  }
+  // The garage door rolls up and the car drives in.
+  await expect(page.getByTestId('garage')).toHaveAttribute('data-open', 'true');
+}
+
+/** Level 1's straight-line shapes. */
+const STRAIGHT = /^(line-down|line-across|rails|fence|corner|steps)$/;
+
 test('drives a whole level 1 round by touch, then rates it', async ({ page }) => {
   test.setTimeout(120_000);
   await openApp(page, '#/play/drive-the-road?seed=1');
   const game = page.getByTestId('drive-the-road');
   await expect(game).toHaveAttribute('data-level', '1');
-  const count = Number(await game.getAttribute('data-shapes'));
-  expect(count).toBeGreaterThanOrEqual(4);
-  expect(count).toBeLessThanOrEqual(6);
+  await expect(game).toHaveAttribute('data-shapes', '4');
 
-  for (let i = 0; i < count; i++) {
+  const driven: string[] = [];
+  for (let i = 0; i < 4; i++) {
     const drive = page.getByTestId('drive');
     await expect(game).toHaveAttribute('data-shape-index', String(i));
     await expect(drive).toHaveAttribute('data-phase', 'play');
-    await expect(drive).toHaveAttribute('data-shape', /^line-(across|down)$/);
-    await expect(drive).toHaveAttribute('data-strokes', '1');
-    const road = await activeRoad(page);
-    await touchDrag(page, road.client);
-    // The garage door rolls up and the car drives in.
-    await expect(page.getByTestId('garage')).toHaveAttribute('data-open', 'true');
+    driven.push((await drive.getAttribute('data-shape')) ?? '');
+    await driveShape(page);
     await expect(page.getByTestId('car')).toHaveAttribute('data-state', 'parked');
     // Every star on the road was collected on the way.
     await expect(page.locator('[data-star][data-collected="false"]')).toHaveCount(0);
   }
+  // Three different straight-line shapes, then a first wave.
+  expect(driven.slice(0, 3)).toEqual(driven.slice(0, 3).filter((id) => STRAIGHT.test(id)));
+  expect(new Set(driven).size).toBe(4);
+  expect(driven[3]).toBe('waves');
 
   await expect(page.getByTestId('all-done')).toBeVisible({ timeout: 10_000 });
   // No finger left the road: a great round, recorded for the level.
@@ -137,22 +155,34 @@ test('the car moves only along the road, only forward, and waits off the road', 
   await page.waitForTimeout(300);
   await expect(car).toHaveAttribute('data-progress', '0');
 
-  // Pick up the car, leave the road and come to its end another way: the car waits.
+  // Pick up the car, leave the road and come to its end another way: the car waits, and a soft
+  // light shows on the road's edge where the finger left.
   const side = sideways(road, 260);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(start.x + side.x, start.y + side.y, { steps: 10 });
   await expect(car).toHaveAttribute('data-on-road', 'false');
   await expect(car).toHaveAttribute('data-state', 'stopped');
+  const glow = page.getByTestId('exit-glow');
+  await expect(glow).toHaveAttribute('data-back', 'false');
+  const { local } = await activeRoad(page);
+  const spot = {
+    x: Number(await glow.getAttribute('cx')),
+    y: Number(await glow.getAttribute('cy')),
+  };
+  // On the road's edge (level 1 roads are 120 px wide), on the side the finger went.
+  expect(Math.hypot(spot.x - local[0]!.x, spot.y - local[0]!.y)).toBeLessThan(90);
+  expect((spot.x - local[0]!.x) * side.x + (spot.y - local[0]!.y) * side.y).toBeGreaterThan(0);
   await page.mouse.move(end.x + side.x, end.y + side.y, { steps: 10 });
   await page.mouse.move(end.x, end.y, { steps: 10 });
   await page.waitForTimeout(200);
   expect(Number(await car.getAttribute('data-progress'))).toBeLessThan(40);
   await expect(car).toHaveAttribute('data-on-road', 'false');
 
-  // Back at the car, it carries on, all the way to the garage.
+  // Back at the car, it carries on and the light fades away; then all the way to the garage.
   await page.mouse.move(start.x, start.y, { steps: 10 });
   await expect(car).toHaveAttribute('data-on-road', 'true');
+  await expect(glow).toHaveCount(0);
   const halfway = Math.floor(road.length / 2);
   for (const p of road.slice(0, halfway)) await page.mouse.move(p.x, p.y, { steps: 2 });
   const middle = await settledProgress(page);
@@ -164,7 +194,8 @@ test('the car moves only along the road, only forward, and waits off the road', 
 
   for (const p of road) await page.mouse.move(p.x, p.y, { steps: 2 });
   await page.mouse.up();
-  await expect(page.getByTestId('garage')).toHaveAttribute('data-open', 'true');
+  // A shape with more roads goes on with the next one; drive those by touch.
+  await driveShape(page, 1);
   await expect(drive).toHaveAttribute('data-phase', /^(arrive|done)$/);
 });
 
