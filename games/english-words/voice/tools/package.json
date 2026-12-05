@@ -1,0 +1,17 @@
+{
+  "name": "english-words-voice-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development only: makes English Words' voice clips with Kokoro-82M. The app and CI never install this.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "clips": "node make-clips.mjs"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "kokoro-js": "1.2.1"
+  }
+}

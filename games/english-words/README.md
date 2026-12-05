@@ -1,6 +1,6 @@
 # English Words: "Hello Hero"
 
-**Status:** Not started
+**Status:** Done
 
 A friendly hero who speaks only English asks for things ("Where's the cat?"), and he finds them among big pictures. Each round brings a few new words, older words come back in later rounds, and every word he meets goes into a Word Book.
 
@@ -208,16 +208,40 @@ howToPlay: [
 
 ## Acceptance criteria
 
-- [ ] With no network (airplane mode), the hero's lines play from the bundled clips on an iPad and an Android tablet, at the parent's volume, and on the iPad in silent mode.
-- [ ] Every line in `lines.ts` has a clip whose text matches the manifest (a unit test), and the debug view plays each one.
-- [ ] A round goes: new words met, ten finds, the recap, then `AllDone`, in about 3 minutes.
-- [ ] Taps while the hero talks are ignored. A wrong tap wiggles and she asks again. Two misses in a row make the right card glow. Nothing sounds or looks negative.
-- [ ] Levels work as in the table, change through `useProgress`, and the parent can set one.
-- [ ] New words come no faster than specified, due words come back, and progress survives closing the app.
-- [ ] No call ever shows an `apart` pair, or two colors color-blind eyes confuse.
-- [ ] Family words appear only when they have photos, and they always show as photos.
-- [ ] The Word Book shows met words, outlines for the rest and gold stars for known words, and the hero says a word when it's tapped.
-- [ ] There are unit tests for the scheduler, the round builder, the reducer and the lines. Two e2e tests use a fixed seed: one plays a level 1 round through to `AllDone`, and one opens the Word Book and taps a sticker.
+- [ ] With no network (airplane mode), the hero's lines play from the bundled clips on an iPad and an Android tablet, at the parent's volume, and on the iPad in silent mode. **Needs a real tablet.** Built for it: all 288 clips are in the service worker's precache, and they play through `getAudio().master`, so the parent's volume applies and the kit's `playback` audio session covers silent mode. Checked so far: every clip decodes in Chromium, and the e2e tests play rounds in Playwright's WebKit and Chromium. Not checked: airplane mode, sound from real speakers, iPad silent mode.
+- [x] Every line in `lines.ts` has a clip whose text matches the manifest (a unit test), and the debug view plays each one. (The debug view loads and decodes all 288 in Chromium; nobody has listened to every clip yet.)
+- [x] A round goes: new words met, ten finds, the recap, then `AllDone`, in about 3 minutes. (The e2e test plays one with `fast`. At normal speed the hero's lines and pauses add up to 75–85 s, so a child who answers each call within 3 s finishes in about 2 minutes; misses, idle moments and a grown-up joining in make it longer.)
+- [x] Taps while the hero talks are ignored. A wrong tap wiggles and she asks again. Two misses in a row make the right card glow. Nothing sounds or looks negative.
+- [x] Levels work as in the table, change through `useProgress`, and the parent can set one.
+- [x] New words come no faster than specified, due words come back, and progress survives closing the app.
+- [x] No call ever shows an `apart` pair, or two colors color-blind eyes confuse. (A unit test checks 300 random rounds.)
+- [x] Family words appear only when they have photos, and they always show as photos. (Unit tests; not yet tried with real photos on a tablet.)
+- [x] The Word Book shows met words, outlines for the rest and gold stars for known words, and the hero says a word when it's tapped.
+- [x] There are unit tests for the scheduler, the round builder, the reducer and the lines. Two e2e tests use a fixed seed: one plays a level 1 round through to `AllDone`, and one opens the Word Book and taps a sticker.
+
+## How it's built
+
+Where this spec left a choice open, the game does this:
+
+- **A round's order.** The new words come first: each one is met, then asked straight away. The rest are mixed: the new words' second asks, the due words and the fill-ins, never the same word twice in a row (counting from the last first ask).
+- **New words.** Four whenever fewer than four words from the groups that are on have been met: the first round, or after the grown-up turns groups off or starts the words over. After that, two while fewer than six are in boxes 1–2. A group with one word left runs on into the next one.
+- **Boxes.** A word moves at most one box per round. Meeting it puts it in box 1. Right on the first try every time it was asked moves it up one; any wrong tap sends it back to box 1; finding it only after the idle hand leaves it where it was. Every ask, a fill-in's too, counts as asking it. The round counter goes up when a round starts, and the words are saved after every meet and every find, so leaving mid-round keeps what happened.
+- **The other cards.** Things go with things, colors with colors, numbers with numbers, photos with photos; met words first, then any word from a group that's on. Family calls fill up with things when there are too few photos.
+- **Levels 4 and 5.** Level 4: five color calls, from colors he has met, each showing the asked thing in another color, another thing in the asked color, and a third thing in a third color. Level 5: five number calls the same way, then half of the rest as color calls (two), then word calls. The new words' asks always come first, so a round with new words has fewer color and number calls. With the colors or numbers group turned off, there are no color or number calls.
+- **After a find.** Praise (never the same one twice in a row), then the word on its own: for a color call the color ("Yes! … Red."), for a number call the number. Then a pause of about a second, for the grown-up to say the word too, before the next cards come.
+- **Help.** After two wrong taps the right card glows (a slow gold ring) and she says the word on its own; a third wrong tap says it again. Idle for 8 s: she asks again and the ear button pulses; 8 s more and the hand taps the right card (counted as help); then the same again. On a new word, 8 idle seconds bring the hand to the picture.
+- **The first time.** The hand taps play once she has said hello, then the first new word once she has said it, then the right card in the first call. `hintShown` is saved when that last hand appears. On the first screen, every 8 idle seconds bring the hand back to play.
+- **The recap.** The words found, each once (a color call's word shows as its paint splash, a number call's as its dots). She names each one as it pulses, then waits 2.6 s, when tapping a word says it again, then waves bye-bye and `AllDone` appears with its big celebration.
+- **The first screen.** She says hello once each time the game opens, not every time the first screen comes back from the Word Book.
+- **The voice.** Each line's time comes from the clock and the clip's length, not from the audio itself, so a clip that won't load or decode within 6 s, or audio that's still locked, is simply silent for its length (from the manifest) and a round never gets stuck. A round's clips are fetched and decoded before it starts. Her mouth moves while a clip plays and closes in the pauses between lines. The clips are loaded with `import.meta.glob(…, { query: '?no-inline' })` instead of `'?url'`, because `?url` inlines clips under 4 KB into the game's code as base64 (128 of them, making the chunk 724 KB instead of 107 KB); now every clip is its own precached file.
+- **Volume 0.** The ear button shows a small crossed-out speaker. The game reads the volume with the kit's `useSettings`, imported from `@kit/settings` (read only; the kit is unchanged).
+- **The Word Book.** Pages in the order new words come; the family page only when a family slot has a photo, with only those slots. A word not met yet is a dashed outline (a circle for family) and does nothing when tapped; a known word has a gold star on its corner. The big arrows sit under the page with a dot for each page between them, and the back button is where the ear button is in a round.
+- **For the grown-up.** The panel on the game's page has a switch per group with how many of its words are met (Family too; at least one of the eight other groups stays on), the progress (words met, known, being learned, rounds), and Start the words over, which asks first and clears the words and the round count (the level, the groups and the photos stay).
+- **Layout.** The left column is 29 % of the width (240–420 px) with the hero standing on the ear button (120–150 px); cards are 200–400 px; the ten sticker spaces are 60–104 px. Unit tests check every layout from 1024 × 724 to 1366 × 1024.
+- **Reduced motion.** No flights, wiggles, pops, waves or blinks: cards and stickers fade in.
+- **For tests and development.** `?fast` makes everything about ten times quicker except the idle waits. The round's state is on `data-testid="ew-stage"` as `data-phase` (`start`, `meet`, `asking`, `choosing`, `found`, `next`, `recap`, `done`), `data-call`, `data-target`, `data-ready` (a new word can be tapped), `data-found` (stickers landed) and `data-level`; each card has `data-word` and `data-look`. The game's root (`data-testid="ew-game"`) has `data-screen` and `data-said`, the last line she started. In development builds only, `#/play/english-words?debug=words` shows every picture with a button for each of its lines.
+
+Code: `words.ts` holds the words, groups and `apart` pairs; `lines.ts` builds every line from them; `scheduler.ts` keeps the boxes; `round.ts` builds a round's calls and cards; `state.ts` is the round's reducer and rating; `layout.ts` places everything. Each has unit tests, and `lines.test.ts` checks every clip against `lines.ts` and the manifest. `voice.ts` loads and plays the clips; `pictures.tsx` draws the word pictures, `Hero.tsx` the hero, `hq.tsx` the headquarters and the buttons; `RoundView.tsx`, `WordBook.tsx` and `Game.tsx` put it together; `ParentPanel.tsx` is the grown-up's panel. The clips and the tool that makes them are in `voice/` ([voice/README.md](voice/README.md)).
 
 ## Not in v1
 

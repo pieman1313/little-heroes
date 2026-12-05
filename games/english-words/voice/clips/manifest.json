@@ -1,0 +1,1154 @@
+{
+  "excited-cat": {
+    "text": "Cat!",
+    "ms": 620
+  },
+  "calm-cat": {
+    "text": "Cat.",
+    "ms": 610
+  },
+  "where-cat": {
+    "text": "Where's the cat?",
+    "ms": 1030
+  },
+  "excited-dog": {
+    "text": "Dog!",
+    "ms": 680
+  },
+  "calm-dog": {
+    "text": "Dog.",
+    "ms": 690
+  },
+  "where-dog": {
+    "text": "Where's the dog?",
+    "ms": 1010
+  },
+  "excited-fish": {
+    "text": "Fish!",
+    "ms": 640
+  },
+  "calm-fish": {
+    "text": "Fish.",
+    "ms": 640
+  },
+  "where-fish": {
+    "text": "Where's the fish?",
+    "ms": 1020
+  },
+  "excited-duck": {
+    "text": "Duck!",
+    "ms": 610
+  },
+  "calm-duck": {
+    "text": "Duck.",
+    "ms": 630
+  },
+  "where-duck": {
+    "text": "Where's the duck?",
+    "ms": 990
+  },
+  "excited-cow": {
+    "text": "Cow!",
+    "ms": 600
+  },
+  "calm-cow": {
+    "text": "Cow.",
+    "ms": 580
+  },
+  "where-cow": {
+    "text": "Where's the cow?",
+    "ms": 1020
+  },
+  "excited-pig": {
+    "text": "Pig!",
+    "ms": 600
+  },
+  "calm-pig": {
+    "text": "Pig.",
+    "ms": 620
+  },
+  "where-pig": {
+    "text": "Where's the pig?",
+    "ms": 1000
+  },
+  "excited-horse": {
+    "text": "Horse!",
+    "ms": 680
+  },
+  "calm-horse": {
+    "text": "Horse.",
+    "ms": 680
+  },
+  "where-horse": {
+    "text": "Where's the horse?",
+    "ms": 1050
+  },
+  "excited-sheep": {
+    "text": "Sheep!",
+    "ms": 640
+  },
+  "calm-sheep": {
+    "text": "Sheep.",
+    "ms": 650
+  },
+  "where-sheep": {
+    "text": "Where's the sheep?",
+    "ms": 990
+  },
+  "excited-mommy": {
+    "text": "Mommy!",
+    "ms": 690
+  },
+  "calm-mommy": {
+    "text": "Mommy.",
+    "ms": 690
+  },
+  "where-mommy": {
+    "text": "Where's Mommy?",
+    "ms": 930
+  },
+  "excited-daddy": {
+    "text": "Daddy!",
+    "ms": 630
+  },
+  "calm-daddy": {
+    "text": "Daddy.",
+    "ms": 630
+  },
+  "where-daddy": {
+    "text": "Where's Daddy?",
+    "ms": 900
+  },
+  "excited-grandma": {
+    "text": "Grandma!",
+    "ms": 770
+  },
+  "calm-grandma": {
+    "text": "Grandma.",
+    "ms": 750
+  },
+  "where-grandma": {
+    "text": "Where's Grandma?",
+    "ms": 1030
+  },
+  "excited-grandpa": {
+    "text": "Grandpa!",
+    "ms": 830
+  },
+  "calm-grandpa": {
+    "text": "Grandpa.",
+    "ms": 830
+  },
+  "where-grandpa": {
+    "text": "Where's Grandpa?",
+    "ms": 1110
+  },
+  "excited-brother": {
+    "text": "Brother!",
+    "ms": 670
+  },
+  "calm-brother": {
+    "text": "Brother.",
+    "ms": 670
+  },
+  "where-brother": {
+    "text": "Where's your brother?",
+    "ms": 1020
+  },
+  "excited-sister": {
+    "text": "Sister!",
+    "ms": 710
+  },
+  "calm-sister": {
+    "text": "Sister.",
+    "ms": 710
+  },
+  "where-sister": {
+    "text": "Where's your sister?",
+    "ms": 1150
+  },
+  "excited-red": {
+    "text": "Red!",
+    "ms": 630
+  },
+  "calm-red": {
+    "text": "Red.",
+    "ms": 630
+  },
+  "where-red": {
+    "text": "Where's red?",
+    "ms": 840
+  },
+  "excited-blue": {
+    "text": "Blue!",
+    "ms": 640
+  },
+  "calm-blue": {
+    "text": "Blue.",
+    "ms": 640
+  },
+  "where-blue": {
+    "text": "Where's blue?",
+    "ms": 900
+  },
+  "excited-yellow": {
+    "text": "Yellow!",
+    "ms": 650
+  },
+  "calm-yellow": {
+    "text": "Yellow.",
+    "ms": 660
+  },
+  "where-yellow": {
+    "text": "Where's yellow?",
+    "ms": 890
+  },
+  "excited-green": {
+    "text": "Green!",
+    "ms": 690
+  },
+  "calm-green": {
+    "text": "Green.",
+    "ms": 690
+  },
+  "where-green": {
+    "text": "Where's green?",
+    "ms": 940
+  },
+  "excited-orange": {
+    "text": "Orange!",
+    "ms": 740
+  },
+  "calm-orange": {
+    "text": "Orange.",
+    "ms": 760
+  },
+  "where-orange": {
+    "text": "Where's orange?",
+    "ms": 920
+  },
+  "excited-purple": {
+    "text": "Purple!",
+    "ms": 680
+  },
+  "calm-purple": {
+    "text": "Purple.",
+    "ms": 690
+  },
+  "where-purple": {
+    "text": "Where's purple?",
+    "ms": 930
+  },
+  "excited-pink": {
+    "text": "Pink!",
+    "ms": 650
+  },
+  "calm-pink": {
+    "text": "Pink.",
+    "ms": 640
+  },
+  "where-pink": {
+    "text": "Where's pink?",
+    "ms": 880
+  },
+  "excited-brown": {
+    "text": "Brown!",
+    "ms": 690
+  },
+  "calm-brown": {
+    "text": "Brown.",
+    "ms": 690
+  },
+  "where-brown": {
+    "text": "Where's brown?",
+    "ms": 870
+  },
+  "excited-black": {
+    "text": "Black!",
+    "ms": 650
+  },
+  "calm-black": {
+    "text": "Black.",
+    "ms": 650
+  },
+  "where-black": {
+    "text": "Where's black?",
+    "ms": 890
+  },
+  "excited-white": {
+    "text": "White!",
+    "ms": 650
+  },
+  "calm-white": {
+    "text": "White.",
+    "ms": 650
+  },
+  "where-white": {
+    "text": "Where's white?",
+    "ms": 880
+  },
+  "excited-apple": {
+    "text": "Apple!",
+    "ms": 660
+  },
+  "calm-apple": {
+    "text": "Apple.",
+    "ms": 660
+  },
+  "where-apple": {
+    "text": "Where's the apple?",
+    "ms": 1050
+  },
+  "excited-banana": {
+    "text": "Banana!",
+    "ms": 720
+  },
+  "calm-banana": {
+    "text": "Banana.",
+    "ms": 700
+  },
+  "where-banana": {
+    "text": "Where's the banana?",
+    "ms": 1070
+  },
+  "excited-pizza": {
+    "text": "Pizza!",
+    "ms": 760
+  },
+  "calm-pizza": {
+    "text": "Pizza.",
+    "ms": 750
+  },
+  "where-pizza": {
+    "text": "Where's the pizza?",
+    "ms": 1090
+  },
+  "excited-cake": {
+    "text": "Cake!",
+    "ms": 670
+  },
+  "calm-cake": {
+    "text": "Cake.",
+    "ms": 650
+  },
+  "where-cake": {
+    "text": "Where's the cake?",
+    "ms": 980
+  },
+  "excited-egg": {
+    "text": "Egg!",
+    "ms": 600
+  },
+  "calm-egg": {
+    "text": "Egg.",
+    "ms": 590
+  },
+  "where-egg": {
+    "text": "Where's the egg?",
+    "ms": 950
+  },
+  "excited-milk": {
+    "text": "Milk!",
+    "ms": 680
+  },
+  "calm-milk": {
+    "text": "Milk.",
+    "ms": 650
+  },
+  "where-milk": {
+    "text": "Where's the milk?",
+    "ms": 990
+  },
+  "excited-cheese": {
+    "text": "Cheese!",
+    "ms": 730
+  },
+  "calm-cheese": {
+    "text": "Cheese.",
+    "ms": 730
+  },
+  "where-cheese": {
+    "text": "Where's the cheese?",
+    "ms": 1090
+  },
+  "excited-carrot": {
+    "text": "Carrot!",
+    "ms": 690
+  },
+  "calm-carrot": {
+    "text": "Carrot.",
+    "ms": 690
+  },
+  "where-carrot": {
+    "text": "Where's the carrot?",
+    "ms": 1080
+  },
+  "excited-ball": {
+    "text": "Ball!",
+    "ms": 620
+  },
+  "calm-ball": {
+    "text": "Ball.",
+    "ms": 630
+  },
+  "where-ball": {
+    "text": "Where's the ball?",
+    "ms": 970
+  },
+  "excited-teddy": {
+    "text": "Teddy!",
+    "ms": 640
+  },
+  "calm-teddy": {
+    "text": "Teddy.",
+    "ms": 640
+  },
+  "where-teddy": {
+    "text": "Where's the teddy?",
+    "ms": 1010
+  },
+  "excited-doll": {
+    "text": "Doll!",
+    "ms": 600
+  },
+  "calm-doll": {
+    "text": "Doll.",
+    "ms": 640
+  },
+  "where-doll": {
+    "text": "Where's the doll?",
+    "ms": 1020
+  },
+  "excited-kite": {
+    "text": "Kite!",
+    "ms": 660
+  },
+  "calm-kite": {
+    "text": "Kite.",
+    "ms": 640
+  },
+  "where-kite": {
+    "text": "Where's the kite?",
+    "ms": 1030
+  },
+  "excited-drum": {
+    "text": "Drum!",
+    "ms": 620
+  },
+  "calm-drum": {
+    "text": "Drum.",
+    "ms": 620
+  },
+  "where-drum": {
+    "text": "Where's the drum?",
+    "ms": 980
+  },
+  "excited-robot": {
+    "text": "Robot!",
+    "ms": 770
+  },
+  "calm-robot": {
+    "text": "Robot.",
+    "ms": 770
+  },
+  "where-robot": {
+    "text": "Where's the robot?",
+    "ms": 1190
+  },
+  "excited-balloon": {
+    "text": "Balloon!",
+    "ms": 710
+  },
+  "calm-balloon": {
+    "text": "Balloon.",
+    "ms": 710
+  },
+  "where-balloon": {
+    "text": "Where's the balloon?",
+    "ms": 1050
+  },
+  "excited-book": {
+    "text": "Book!",
+    "ms": 580
+  },
+  "calm-book": {
+    "text": "Book.",
+    "ms": 590
+  },
+  "where-book": {
+    "text": "Where's the book?",
+    "ms": 940
+  },
+  "excited-one": {
+    "text": "One!",
+    "ms": 570
+  },
+  "calm-one": {
+    "text": "One.",
+    "ms": 580
+  },
+  "where-one": {
+    "text": "Where's one?",
+    "ms": 800
+  },
+  "excited-two": {
+    "text": "Two!",
+    "ms": 610
+  },
+  "calm-two": {
+    "text": "Two.",
+    "ms": 610
+  },
+  "where-two": {
+    "text": "Where's two?",
+    "ms": 850
+  },
+  "excited-three": {
+    "text": "Three!",
+    "ms": 650
+  },
+  "calm-three": {
+    "text": "Three.",
+    "ms": 650
+  },
+  "where-three": {
+    "text": "Where's three?",
+    "ms": 870
+  },
+  "excited-four": {
+    "text": "Four!",
+    "ms": 630
+  },
+  "calm-four": {
+    "text": "Four.",
+    "ms": 630
+  },
+  "where-four": {
+    "text": "Where's four?",
+    "ms": 850
+  },
+  "excited-five": {
+    "text": "Five!",
+    "ms": 700
+  },
+  "calm-five": {
+    "text": "Five.",
+    "ms": 670
+  },
+  "where-five": {
+    "text": "Where's five?",
+    "ms": 940
+  },
+  "excited-car": {
+    "text": "Car!",
+    "ms": 610
+  },
+  "calm-car": {
+    "text": "Car.",
+    "ms": 620
+  },
+  "where-car": {
+    "text": "Where's the car?",
+    "ms": 950
+  },
+  "excited-bus": {
+    "text": "Bus!",
+    "ms": 660
+  },
+  "calm-bus": {
+    "text": "Bus.",
+    "ms": 650
+  },
+  "where-bus": {
+    "text": "Where's the bus?",
+    "ms": 980
+  },
+  "excited-train": {
+    "text": "Train!",
+    "ms": 710
+  },
+  "calm-train": {
+    "text": "Train.",
+    "ms": 690
+  },
+  "where-train": {
+    "text": "Where's the train?",
+    "ms": 1050
+  },
+  "excited-plane": {
+    "text": "Plane!",
+    "ms": 680
+  },
+  "calm-plane": {
+    "text": "Plane.",
+    "ms": 680
+  },
+  "where-plane": {
+    "text": "Where's the plane?",
+    "ms": 1050
+  },
+  "excited-boat": {
+    "text": "Boat!",
+    "ms": 690
+  },
+  "calm-boat": {
+    "text": "Boat.",
+    "ms": 640
+  },
+  "where-boat": {
+    "text": "Where's the boat?",
+    "ms": 990
+  },
+  "excited-bike": {
+    "text": "Bike!",
+    "ms": 650
+  },
+  "calm-bike": {
+    "text": "Bike.",
+    "ms": 620
+  },
+  "where-bike": {
+    "text": "Where's the bike?",
+    "ms": 980
+  },
+  "excited-tractor": {
+    "text": "Tractor!",
+    "ms": 780
+  },
+  "calm-tractor": {
+    "text": "Tractor.",
+    "ms": 770
+  },
+  "where-tractor": {
+    "text": "Where's the tractor?",
+    "ms": 1160
+  },
+  "excited-rocket": {
+    "text": "Rocket!",
+    "ms": 800
+  },
+  "calm-rocket": {
+    "text": "Rocket.",
+    "ms": 800
+  },
+  "where-rocket": {
+    "text": "Where's the rocket?",
+    "ms": 1200
+  },
+  "excited-lion": {
+    "text": "Lion!",
+    "ms": 700
+  },
+  "calm-lion": {
+    "text": "Lion.",
+    "ms": 690
+  },
+  "where-lion": {
+    "text": "Where's the lion?",
+    "ms": 1050
+  },
+  "excited-tiger": {
+    "text": "Tiger!",
+    "ms": 710
+  },
+  "calm-tiger": {
+    "text": "Tiger.",
+    "ms": 690
+  },
+  "where-tiger": {
+    "text": "Where's the tiger?",
+    "ms": 1060
+  },
+  "excited-elephant": {
+    "text": "Elephant!",
+    "ms": 800
+  },
+  "calm-elephant": {
+    "text": "Elephant.",
+    "ms": 800
+  },
+  "where-elephant": {
+    "text": "Where's the elephant?",
+    "ms": 1260
+  },
+  "excited-monkey": {
+    "text": "Monkey!",
+    "ms": 740
+  },
+  "calm-monkey": {
+    "text": "Monkey.",
+    "ms": 740
+  },
+  "where-monkey": {
+    "text": "Where's the monkey?",
+    "ms": 1090
+  },
+  "excited-giraffe": {
+    "text": "Giraffe!",
+    "ms": 800
+  },
+  "calm-giraffe": {
+    "text": "Giraffe.",
+    "ms": 800
+  },
+  "where-giraffe": {
+    "text": "Where's the giraffe?",
+    "ms": 1220
+  },
+  "excited-zebra": {
+    "text": "Zebra!",
+    "ms": 720
+  },
+  "calm-zebra": {
+    "text": "Zebra.",
+    "ms": 720
+  },
+  "where-zebra": {
+    "text": "Where's the zebra?",
+    "ms": 1120
+  },
+  "excited-bear": {
+    "text": "Bear!",
+    "ms": 610
+  },
+  "calm-bear": {
+    "text": "Bear.",
+    "ms": 590
+  },
+  "where-bear": {
+    "text": "Where's the bear?",
+    "ms": 910
+  },
+  "excited-crocodile": {
+    "text": "Crocodile!",
+    "ms": 820
+  },
+  "calm-crocodile": {
+    "text": "Crocodile.",
+    "ms": 840
+  },
+  "where-crocodile": {
+    "text": "Where's the crocodile?",
+    "ms": 1260
+  },
+  "excited-sun": {
+    "text": "Sun!",
+    "ms": 620
+  },
+  "calm-sun": {
+    "text": "Sun.",
+    "ms": 610
+  },
+  "where-sun": {
+    "text": "Where's the sun?",
+    "ms": 970
+  },
+  "excited-moon": {
+    "text": "Moon!",
+    "ms": 670
+  },
+  "calm-moon": {
+    "text": "Moon.",
+    "ms": 660
+  },
+  "where-moon": {
+    "text": "Where's the moon?",
+    "ms": 960
+  },
+  "excited-star": {
+    "text": "Star!",
+    "ms": 660
+  },
+  "calm-star": {
+    "text": "Star.",
+    "ms": 670
+  },
+  "where-star": {
+    "text": "Where's the star?",
+    "ms": 1050
+  },
+  "excited-cloud": {
+    "text": "Cloud!",
+    "ms": 720
+  },
+  "calm-cloud": {
+    "text": "Cloud.",
+    "ms": 690
+  },
+  "where-cloud": {
+    "text": "Where's the cloud?",
+    "ms": 1030
+  },
+  "excited-rainbow": {
+    "text": "Rainbow!",
+    "ms": 770
+  },
+  "calm-rainbow": {
+    "text": "Rainbow.",
+    "ms": 730
+  },
+  "where-rainbow": {
+    "text": "Where's the rainbow?",
+    "ms": 1070
+  },
+  "excited-tree": {
+    "text": "Tree!",
+    "ms": 630
+  },
+  "calm-tree": {
+    "text": "Tree.",
+    "ms": 630
+  },
+  "where-tree": {
+    "text": "Where's the tree?",
+    "ms": 1050
+  },
+  "excited-flower": {
+    "text": "Flower!",
+    "ms": 670
+  },
+  "calm-flower": {
+    "text": "Flower.",
+    "ms": 690
+  },
+  "where-flower": {
+    "text": "Where's the flower?",
+    "ms": 1070
+  },
+  "excited-snowman": {
+    "text": "Snowman!",
+    "ms": 740
+  },
+  "calm-snowman": {
+    "text": "Snowman.",
+    "ms": 730
+  },
+  "where-snowman": {
+    "text": "Where's the snowman?",
+    "ms": 1110
+  },
+  "where-red-car": {
+    "text": "Where's the red car?",
+    "ms": 1200
+  },
+  "where-blue-car": {
+    "text": "Where's the blue car?",
+    "ms": 1180
+  },
+  "where-yellow-car": {
+    "text": "Where's the yellow car?",
+    "ms": 1290
+  },
+  "where-green-car": {
+    "text": "Where's the green car?",
+    "ms": 1270
+  },
+  "where-orange-car": {
+    "text": "Where's the orange car?",
+    "ms": 1340
+  },
+  "where-purple-car": {
+    "text": "Where's the purple car?",
+    "ms": 1340
+  },
+  "where-pink-car": {
+    "text": "Where's the pink car?",
+    "ms": 1210
+  },
+  "where-red-ball": {
+    "text": "Where's the red ball?",
+    "ms": 1220
+  },
+  "where-blue-ball": {
+    "text": "Where's the blue ball?",
+    "ms": 1180
+  },
+  "where-yellow-ball": {
+    "text": "Where's the yellow ball?",
+    "ms": 1300
+  },
+  "where-green-ball": {
+    "text": "Where's the green ball?",
+    "ms": 1220
+  },
+  "where-orange-ball": {
+    "text": "Where's the orange ball?",
+    "ms": 1320
+  },
+  "where-purple-ball": {
+    "text": "Where's the purple ball?",
+    "ms": 1320
+  },
+  "where-pink-ball": {
+    "text": "Where's the pink ball?",
+    "ms": 1210
+  },
+  "where-red-balloon": {
+    "text": "Where's the red balloon?",
+    "ms": 1330
+  },
+  "where-blue-balloon": {
+    "text": "Where's the blue balloon?",
+    "ms": 1290
+  },
+  "where-yellow-balloon": {
+    "text": "Where's the yellow balloon?",
+    "ms": 1450
+  },
+  "where-green-balloon": {
+    "text": "Where's the green balloon?",
+    "ms": 1410
+  },
+  "where-orange-balloon": {
+    "text": "Where's the orange balloon?",
+    "ms": 1480
+  },
+  "where-purple-balloon": {
+    "text": "Where's the purple balloon?",
+    "ms": 1450
+  },
+  "where-pink-balloon": {
+    "text": "Where's the pink balloon?",
+    "ms": 1350
+  },
+  "where-red-kite": {
+    "text": "Where's the red kite?",
+    "ms": 1250
+  },
+  "where-blue-kite": {
+    "text": "Where's the blue kite?",
+    "ms": 1250
+  },
+  "where-yellow-kite": {
+    "text": "Where's the yellow kite?",
+    "ms": 1360
+  },
+  "where-green-kite": {
+    "text": "Where's the green kite?",
+    "ms": 1300
+  },
+  "where-orange-kite": {
+    "text": "Where's the orange kite?",
+    "ms": 1400
+  },
+  "where-purple-kite": {
+    "text": "Where's the purple kite?",
+    "ms": 1430
+  },
+  "where-pink-kite": {
+    "text": "Where's the pink kite?",
+    "ms": 1250
+  },
+  "where-red-boat": {
+    "text": "Where's the red boat?",
+    "ms": 1240
+  },
+  "where-blue-boat": {
+    "text": "Where's the blue boat?",
+    "ms": 1230
+  },
+  "where-yellow-boat": {
+    "text": "Where's the yellow boat?",
+    "ms": 1360
+  },
+  "where-green-boat": {
+    "text": "Where's the green boat?",
+    "ms": 1320
+  },
+  "where-orange-boat": {
+    "text": "Where's the orange boat?",
+    "ms": 1420
+  },
+  "where-purple-boat": {
+    "text": "Where's the purple boat?",
+    "ms": 1410
+  },
+  "where-pink-boat": {
+    "text": "Where's the pink boat?",
+    "ms": 1270
+  },
+  "where-red-fish": {
+    "text": "Where's the red fish?",
+    "ms": 1220
+  },
+  "where-blue-fish": {
+    "text": "Where's the blue fish?",
+    "ms": 1250
+  },
+  "where-yellow-fish": {
+    "text": "Where's the yellow fish?",
+    "ms": 1350
+  },
+  "where-green-fish": {
+    "text": "Where's the green fish?",
+    "ms": 1310
+  },
+  "where-orange-fish": {
+    "text": "Where's the orange fish?",
+    "ms": 1390
+  },
+  "where-purple-fish": {
+    "text": "Where's the purple fish?",
+    "ms": 1390
+  },
+  "where-pink-fish": {
+    "text": "Where's the pink fish?",
+    "ms": 1290
+  },
+  "show-one-duck": {
+    "text": "Show me one duck!",
+    "ms": 1080
+  },
+  "show-two-duck": {
+    "text": "Show me two ducks!",
+    "ms": 1130
+  },
+  "show-three-duck": {
+    "text": "Show me three ducks!",
+    "ms": 1200
+  },
+  "show-four-duck": {
+    "text": "Show me four ducks!",
+    "ms": 1250
+  },
+  "show-five-duck": {
+    "text": "Show me five ducks!",
+    "ms": 1270
+  },
+  "show-one-apple": {
+    "text": "Show me one apple!",
+    "ms": 1140
+  },
+  "show-two-apple": {
+    "text": "Show me two apples!",
+    "ms": 1210
+  },
+  "show-three-apple": {
+    "text": "Show me three apples!",
+    "ms": 1260
+  },
+  "show-four-apple": {
+    "text": "Show me four apples!",
+    "ms": 1330
+  },
+  "show-five-apple": {
+    "text": "Show me five apples!",
+    "ms": 1280
+  },
+  "show-one-ball": {
+    "text": "Show me one ball!",
+    "ms": 1090
+  },
+  "show-two-ball": {
+    "text": "Show me two balls!",
+    "ms": 1160
+  },
+  "show-three-ball": {
+    "text": "Show me three balls!",
+    "ms": 1200
+  },
+  "show-four-ball": {
+    "text": "Show me four balls!",
+    "ms": 1240
+  },
+  "show-five-ball": {
+    "text": "Show me five balls!",
+    "ms": 1280
+  },
+  "show-one-car": {
+    "text": "Show me one car!",
+    "ms": 1110
+  },
+  "show-two-car": {
+    "text": "Show me two cars!",
+    "ms": 1170
+  },
+  "show-three-car": {
+    "text": "Show me three cars!",
+    "ms": 1240
+  },
+  "show-four-car": {
+    "text": "Show me four cars!",
+    "ms": 1260
+  },
+  "show-five-car": {
+    "text": "Show me five cars!",
+    "ms": 1280
+  },
+  "show-one-star": {
+    "text": "Show me one star!",
+    "ms": 1110
+  },
+  "show-two-star": {
+    "text": "Show me two stars!",
+    "ms": 1230
+  },
+  "show-three-star": {
+    "text": "Show me three stars!",
+    "ms": 1290
+  },
+  "show-four-star": {
+    "text": "Show me four stars!",
+    "ms": 1280
+  },
+  "show-five-star": {
+    "text": "Show me five stars!",
+    "ms": 1320
+  },
+  "show-one-cat": {
+    "text": "Show me one cat!",
+    "ms": 1130
+  },
+  "show-two-cat": {
+    "text": "Show me two cats!",
+    "ms": 1160
+  },
+  "show-three-cat": {
+    "text": "Show me three cats!",
+    "ms": 1260
+  },
+  "show-four-cat": {
+    "text": "Show me four cats!",
+    "ms": 1230
+  },
+  "show-five-cat": {
+    "text": "Show me five cats!",
+    "ms": 1270
+  },
+  "praise-yes": {
+    "text": "Yes!",
+    "ms": 660
+  },
+  "praise-great": {
+    "text": "Great!",
+    "ms": 720
+  },
+  "praise-well-done": {
+    "text": "Well done!",
+    "ms": 780
+  },
+  "praise-you-found-it": {
+    "text": "You found it!",
+    "ms": 940
+  },
+  "praise-hooray": {
+    "text": "Hooray!",
+    "ms": 680
+  },
+  "praise-good-job": {
+    "text": "Good job!",
+    "ms": 880
+  },
+  "hello": {
+    "text": "Hello!",
+    "ms": 670
+  },
+  "look": {
+    "text": "Look!",
+    "ms": 610
+  },
+  "bye-bye": {
+    "text": "Bye-bye!",
+    "ms": 740
+  }
+}

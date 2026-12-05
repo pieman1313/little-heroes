@@ -1,0 +1,576 @@
+/* English Words (Hello Hero). Every class starts with ew-.
+ *
+ * Tap targets keep their own box still (a still box is what a tap lands on); pop-ins, pulses
+ * and wiggles play on inner layers. Nothing flashes: the fastest repeating change is the
+ * hero's mouth while she talks, about 3 times a second. */
+
+/* The game covers the whole screen, under the safe-area insets too, and clips what reaches
+   past it without becoming scrollable. */
+.ew-game {
+  position: absolute;
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  right: calc(-1 * env(safe-area-inset-right, 0px));
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  overflow: clip;
+  font-family: 'Andika', system-ui, sans-serif;
+}
+
+.ew-world,
+.ew-hq {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Everything is laid out in the safe area, the same box as the stage's frame. */
+.ew-safe {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+}
+
+.ew-round,
+.ew-hello,
+.ew-book-screen {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- The hero ---------------------------------------------------------------------------- */
+
+.ew-hero-spot {
+  position: absolute;
+  touch-action: none;
+}
+
+.ew-hero {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ew-hero__wave {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ew-wave 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes ew-wave {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+.ew-hero__eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ew-blink 4.6s ease-in-out infinite;
+}
+
+@keyframes ew-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* Her mouth opens and closes while she talks. */
+.ew-hero__open {
+  opacity: 0;
+}
+
+.ew-hero[data-talking='true'] .ew-hero__open {
+  animation: ew-talk 0.34s steps(1, end) infinite;
+}
+
+.ew-hero[data-talking='true'] .ew-hero__smile {
+  animation: ew-talk 0.34s steps(1, end) infinite reverse;
+}
+
+@keyframes ew-talk {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- Round buttons: play, the Word Book, the ear, back and the page arrows ---------------- */
+
+.ew-round-button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ew-round-button__face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 120ms ease-out;
+}
+
+.ew-round-button:active .ew-round-button__face {
+  transform: scale(0.92);
+}
+
+.ew-round-button__face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 0 rgba(29, 36, 64, 0.22));
+}
+
+.ew-play__pulse {
+  animation: ew-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes ew-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Idle for a while: she asks again and the ear button pulses. */
+.ew-ear .ew-round-button__face[data-pulse='true'] {
+  animation: ew-breathe 0.8s ease-in-out 3;
+}
+
+/* ---- Cards ------------------------------------------------------------------------------- */
+
+.ew-card,
+.ew-meet {
+  position: absolute;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ew-card__in,
+.ew-meet__in,
+.ew-card__wobble {
+  width: 100%;
+  height: 100%;
+}
+
+.ew-card__in {
+  animation: ew-slide-in var(--ew-in, 420ms) cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: var(--ew-delay, 0ms);
+}
+
+.ew-card__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 5px solid #1d2440;
+  border-radius: var(--ew-radius, 28px);
+  background: #ffffff;
+  box-shadow: 0 6px 0 rgba(29, 36, 64, 0.22);
+}
+
+.ew-meet .ew-card__face {
+  border-width: 6px;
+  border-radius: 36px;
+}
+
+/* Dimmed while she talks, bright when a tap counts: a white veil, so the card stays solid. */
+.ew-card__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  pointer-events: none;
+}
+
+.ew-card[data-look='dim'] .ew-card__face::after {
+  opacity: 0.55;
+}
+
+.ew-card[data-look='rest'] .ew-card__face::after {
+  opacity: 0.7;
+}
+
+.ew-card[data-look='right'] .ew-card__in {
+  animation: ew-pop var(--ew-pop, 420ms) ease-out both;
+}
+
+/* Its picture has flown into the strip. */
+.ew-card[data-look='right'] .ew-card__face::after {
+  opacity: 0.8;
+  transition-delay: var(--ew-pop, 420ms);
+}
+
+.ew-card[data-look='out'] .ew-card__in {
+  animation: ew-slide-out var(--ew-out, 340ms) ease-in both;
+}
+
+/* The right card glows after two misses: a soft, slow pulse, never a flash. */
+.ew-card__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 9px #ffc83d;
+  animation: ew-glow 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ew-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.ew-meet__in {
+  animation: ew-bounce-in calc(var(--ew-in, 420ms) * 1.4) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.ew-art {
+  position: absolute;
+  top: 7%;
+  left: 7%;
+  width: 86%;
+  height: 86%;
+  overflow: visible;
+}
+
+/* A photo fills its card inside the rounded frame. */
+.ew-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes ew-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(64px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ew-slide-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-48px) scale(0.94);
+  }
+}
+
+@keyframes ew-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ew-bounce-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---- Stickers: the strip, the flight, the recap and the Word Book ----------------------- */
+
+.ew-strip {
+  position: absolute;
+  box-sizing: border-box;
+  border: 5px solid #1d2440;
+  border-radius: 22px;
+  background: #fff8ec;
+  box-shadow: 0 6px 0 rgba(29, 36, 64, 0.22);
+}
+
+.ew-slot {
+  position: absolute;
+  box-sizing: border-box;
+  border: 4px dashed rgba(29, 36, 64, 0.22);
+  border-radius: 18%;
+}
+
+.ew-slot[data-filled='true'] {
+  border-color: transparent;
+}
+
+.ew-slot .ew-sticker {
+  animation: ew-land 240ms ease-out both;
+}
+
+@keyframes ew-land {
+  from {
+    transform: scale(1.25);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.ew-sticker {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 4px solid #1d2440;
+  border-radius: 18%;
+  background: #ffffff;
+}
+
+.ew-sticker--badge {
+  border-radius: 50%;
+}
+
+.ew-sticker .ew-art {
+  top: 8%;
+  left: 8%;
+  width: 84%;
+  height: 84%;
+}
+
+.ew-flight {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.ew-recap {
+  position: absolute;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.ew-recap__in,
+.ew-recap__pulse {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ew-recap__in {
+  animation: ew-bounce-in var(--ew-in, 420ms) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--ew-delay, 0ms);
+}
+
+.ew-recap .ew-sticker {
+  border-width: 5px;
+  box-shadow: 0 6px 0 rgba(29, 36, 64, 0.22);
+}
+
+.ew-recap[data-naming='true'] .ew-recap__pulse {
+  animation: ew-breathe 0.9s ease-in-out infinite;
+}
+
+.ew-page {
+  position: absolute;
+  box-sizing: border-box;
+  border: 5px solid #1d2440;
+  border-radius: 28px;
+  background: #fff8ec;
+  box-shadow:
+    inset 14px 0 0 #f2e2c8,
+    0 8px 0 rgba(29, 36, 64, 0.22);
+}
+
+.ew-space {
+  position: absolute;
+  touch-action: none;
+}
+
+.ew-space[data-met='true'] {
+  cursor: pointer;
+}
+
+.ew-space__sticker {
+  position: absolute;
+  inset: 0;
+}
+
+.ew-space__sticker:active {
+  transform: scale(0.94);
+}
+
+/* A word not met yet: a soft outline. */
+.ew-space__outline {
+  position: absolute;
+  inset: 6%;
+  box-sizing: border-box;
+  border: 4px dashed rgba(29, 36, 64, 0.25);
+  border-radius: 18%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.ew-space__outline--round {
+  border-radius: 50%;
+}
+
+.ew-space__star {
+  position: absolute;
+  top: -10%;
+  right: -10%;
+  width: 38%;
+  height: 38%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 0 rgba(29, 36, 64, 0.2));
+}
+
+.ew-dots {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ew-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #1d2440;
+  border-radius: 50%;
+  background: #fff8ec;
+}
+
+.ew-dot[data-current='true'] {
+  background: #1fa3a3;
+}
+
+/* ---- Calmer motion ------------------------------------------------------------------------ */
+
+.ew-game[data-calm='true'] :is(.ew-hero__wave, .ew-hero__eyes, .ew-play__pulse) {
+  animation: none;
+}
+
+.ew-game[data-calm='true'] :is(.ew-card__in, .ew-meet__in, .ew-recap__in, .ew-slot .ew-sticker) {
+  animation: ew-fade-in 300ms ease-out both;
+}
+
+.ew-game[data-calm='true'] .ew-card[data-look='right'] .ew-card__in,
+.ew-game[data-calm='true'] .ew-recap[data-naming='true'] .ew-recap__pulse,
+.ew-game[data-calm='true'] .ew-ear .ew-round-button__face[data-pulse='true'] {
+  animation: none;
+}
+
+.ew-game[data-calm='true'] .ew-card[data-look='out'] .ew-card__in {
+  animation: ew-fade-out 250ms ease-in both;
+}
+
+@keyframes ew-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ew-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- Debug view (development only) -------------------------------------------------------- */
+
+.ew-debug {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 16px 24px 48px;
+  background: #fff8ec;
+  color: #1d2440;
+  font-family: system-ui, sans-serif;
+  touch-action: auto;
+  user-select: text;
+}
+
+.ew-debug__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.ew-debug__item {
+  padding: 10px;
+  border: 2px solid #cdd5e6;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.ew-debug__item svg {
+  display: block;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto 6px;
+}
+
+.ew-debug__item button {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 6px 8px;
+  border: 1px solid #cdd5e6;
+  border-radius: 8px;
+  background: #f4f7fb;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ew-debug__item button[data-loaded='false'] {
+  border-color: #c23b3b;
+  color: #8a1f1f;
+}

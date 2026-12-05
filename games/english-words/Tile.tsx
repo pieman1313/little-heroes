@@ -1,6 +1,7 @@
 import { theme } from '@kit';
+import { HeroArt } from './Hero';
 
-const { ink, cloud, sun, coral, grass } = theme.colors;
+const { ink, cloud, coral } = theme.colors;
 const teal = '#1fa3a3';
 const cream = '#fff3df';
 const line = {
@@ -10,7 +11,7 @@ const line = {
   strokeLinecap: 'round',
 } as const;
 
-/** English Words (Hello Hero): a speech bubble with a cat and a ball, at a bright hero HQ. */
+/** English Words (Hello Hero): the hero waving, with a big speech bubble holding a cat and a ball. */
 export function Tile() {
   return (
     <svg
@@ -21,28 +22,20 @@ export function Tile() {
       aria-hidden="true"
     >
       <rect width="280" height="200" fill={cream} />
-      {/* A round window onto green hills */}
-      <circle cx="214" cy="78" r="52" fill="#9fdcf7" {...line} />
-      <path
-        d="M164 92C182 80 204 82 222 90C238 96 254 92 266 86L266 100A52 52 0 0 1 164 96Z"
-        fill={grass}
-      />
-      <circle cx="214" cy="78" r="52" fill="none" {...line} />
-      {/* The console along the bottom */}
-      <path d="M-10 164L290 164L290 210L-10 210Z" fill={teal} {...line} />
-      <circle cx="176" cy="182" r="9" fill={coral} {...line} strokeWidth="4" />
-      <circle cx="206" cy="182" r="9" fill={sun} {...line} strokeWidth="4" />
-      <circle cx="236" cy="182" r="9" fill={cloud} {...line} strokeWidth="4" />
+      <path d="M-10 176 C80 168 200 168 290 176 L290 210 L-10 210 Z" fill={teal} {...line} />
+      <g transform="translate(-6 30) scale(0.5)">
+        <HeroArt pose="wave" />
+      </g>
       {/* A speech bubble holding a cat and a ball */}
       <path
-        d="M36 26H150Q170 26 170 46V114Q170 134 150 134H82L56 158L60 134H36Q16 134 16 114V46Q16 26 36 26Z"
+        d="M134 18 H250 Q270 18 270 38 V104 Q270 124 250 124 H162 L118 146 L140 124 H134 Q114 124 114 104 V38 Q114 18 134 18 Z"
         fill={cloud}
         {...line}
       />
-      <g transform="translate(62 82)">
-        <path d="M-24 -10L-20 -34L-6 -20Z" fill="#f2a65a" {...line} strokeWidth="4" />
-        <path d="M24 -10L20 -34L6 -20Z" fill="#f2a65a" {...line} strokeWidth="4" />
-        <circle cx="0" cy="0" r="25" fill="#f2a65a" {...line} strokeWidth="4" />
+      <g transform="translate(160 76)">
+        <path d="M-24 -10L-20 -34L-6 -20Z" fill="#f6a04d" {...line} strokeWidth="4" />
+        <path d="M24 -10L20 -34L6 -20Z" fill="#f6a04d" {...line} strokeWidth="4" />
+        <circle cx="0" cy="0" r="25" fill="#f6a04d" {...line} strokeWidth="4" />
         <circle cx="-9" cy="-4" r="3.5" fill={ink} />
         <circle cx="9" cy="-4" r="3.5" fill={ink} />
         <path d="M-4 5L4 5L0 10Z" fill={coral} />
@@ -53,13 +46,13 @@ export function Tile() {
           strokeLinecap="round"
         />
       </g>
-      <g transform="translate(126 86)">
-        <circle cx="0" cy="0" r="22" fill={coral} {...line} strokeWidth="4" />
+      <g transform="translate(228 80)">
+        <circle cx="0" cy="0" r="23" fill={coral} {...line} strokeWidth="4" />
         <path
-          d="M-21 -4C-8 4 8 4 21 -4"
+          d="M-22 -4C-8 4 8 4 22 -4"
           fill="none"
           stroke={cloud}
-          strokeWidth="5"
+          strokeWidth="6"
           strokeLinecap="round"
         />
       </g>
