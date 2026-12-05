@@ -1,6 +1,6 @@
 # Number Race: "Pizza Rooftop Race"
 
-**Status:** Not started
+**Status:** Done
 
 A board game for two: spin, then hop your ninja along a straight track of numbered rooftops to the pizza.
 
@@ -67,15 +67,29 @@ With 20 squares the track stays one straight line; the view scrolls to follow th
 
 ## Acceptance criteria
 
-- [ ] The track is one straight row, numbered and increasing left to right, at both lengths.
-- [ ] One tap = one hop; the number of hops equals the spin; extra taps do nothing.
-- [ ] Turns alternate automatically, and the active player is always obvious.
-- [ ] Reaching the pizza ends the game with both ninjas celebrating.
-- [ ] The robot-ninja plays its turns by itself.
-- [ ] Photo tokens from the `players` slot can be picked.
-- [ ] Unit tests for the reducer; an e2e test that plays a whole game with a fixed seed.
+- [x] The track is one straight row, numbered and increasing left to right, at both lengths.
+- [x] One tap = one hop; the number of hops equals the spin; extra taps do nothing.
+- [x] Turns alternate automatically, and the active player is always obvious.
+- [x] Reaching the pizza ends the game with both ninjas celebrating.
+- [x] The robot-ninja plays its turns by itself.
+- [x] Photo tokens from the `players` slot can be picked.
+- [x] Unit tests for the reducer; an e2e test that plays a whole game with a fixed seed.
 
 ## Not in v1
 
 - Three or four players.
 - Tapping the spinner's dots to count them.
+
+## How it was built
+
+Choices made where the spec left room:
+
+- **Code map:** `race.ts` is the reducer (`picking → ready → spinning → hopping → nextTurn → finished`) with the robot's moves (`nextRobotMove`) and the pacing; `layout.ts` places the track and moves the view; `motion.ts` has the hop arcs and the spinner's math; `Game.tsx` wires them to the kit; `art.tsx` holds every drawing.
+- **One tap, one hop:** a tap while the token is still in the air waits and hops as soon as it lands, so quick taps are never lost; taps beyond the spin do nothing. The token's tap area reaches back over the square it hops from.
+- **Spinner:** the dial turns under a fixed pointer and stops with the result upright under it, so the numeral and dots are easy to read. As he hops, the result's dots dim one by one.
+- **Whose turn:** the big ring sits around the active player's spinner, the other spinner dims, and the active token has a glow under it.
+- **Pick screen:** a picked token can't be picked by the other player. Whoever picks the robot-ninja is the computer, in either seat. The ninja each seat picked last time bounces gently as a suggestion.
+- **Play again** keeps the same players and lets the other player start.
+- **The end:** the winner flips on top of the pizza, the other ninja jumps to the rooftop next to it, and both munch a slice; then `AllDone`.
+- **Hints:** the first race after opening the game shows the spinner tap, then the hops (the hand taps as many times as the spin). After 8 s idle, the next target bounces and the hand shows it, on the pick screen too.
+- **Tests:** `race.test.ts`, `layout.test.ts` and `motion.test.ts`; `number-race.e2e.ts` plays a whole seeded race against the robot, checks the 20-rooftop track and photo tokens. The e2e test reads `data-phase`, `data-turn`, `data-square`, `data-at` and `data-spin`, never visible text.

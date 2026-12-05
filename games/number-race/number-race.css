@@ -1,0 +1,696 @@
+/* Number Race (Pizza Rooftop Race). Every class starts with nr-. */
+
+/*
+ * The race covers the whole screen, under the safe-area insets too, and clips what reaches
+ * past it (rooftops down to the bottom edge, a long track to the right) without becoming
+ * scrollable: a focus or scroll-into-view can't shift the stage.
+ */
+.nr-race {
+  position: absolute;
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  right: calc(-1 * env(safe-area-inset-right, 0px));
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* Everything is laid out in the safe area, the same box as the stage's frame. */
+.nr-safe {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+}
+
+.nr-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.nr-clouds {
+  animation: nr-drift 40s ease-in-out infinite alternate;
+}
+
+/* ---- The board ------------------------------------------------------------------------ */
+
+.nr-board {
+  position: absolute;
+  inset: 0;
+}
+
+.nr-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transition: transform 700ms cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+
+.nr-platform,
+.nr-roof {
+  position: absolute;
+  /* Down past the safe area to the edge of the screen. */
+  bottom: -80px;
+  border: 5px solid #1d2440;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.nr-platform {
+  --nr-ledge: #d98262;
+  background: #b8644a;
+}
+
+/* The ledge along each roof. */
+.nr-platform::before,
+.nr-roof::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  right: -8px;
+  height: 22px;
+  border: 5px solid #1d2440;
+  border-radius: 10px;
+  background: var(--nr-ledge, #8592ad);
+}
+
+.nr-platform__arrows {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: 62%;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+.nr-roof__sign {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.nr-roof__numeral {
+  display: block;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #fff8ec;
+  text-shadow: 0 4px 0 rgba(29, 36, 64, 0.4);
+  transform-origin: 50% 60%;
+}
+
+.nr-roof[data-lit='true'] .nr-roof__numeral {
+  animation: nr-numeral-pop 650ms ease-out;
+}
+
+.nr-roof__dots {
+  display: block;
+  overflow: visible;
+}
+
+.nr-pizza {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.nr-pizza svg,
+.nr-pick__pizza svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.nr-steam path {
+  animation: nr-steam 3s ease-in-out infinite;
+}
+
+.nr-steam path:nth-child(2) {
+  animation-delay: -1s;
+}
+
+.nr-steam path:nth-child(3) {
+  animation-delay: -2s;
+}
+
+/* ---- Tokens --------------------------------------------------------------------------- */
+
+.nr-token {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.nr-token[data-active='true'] {
+  z-index: 3;
+}
+
+.nr-token[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* A bigger hit area, reaching back over the square the token hops from. */
+.nr-token[data-hoppable='true']::before {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -15%;
+  left: -70%;
+  right: -30%;
+}
+
+.nr-token__hop,
+.nr-token__flip,
+.nr-token__body,
+.nr-token__pulse {
+  position: absolute;
+  inset: 0;
+}
+
+.nr-token__flip {
+  transform-origin: 50% 55%;
+}
+
+.nr-token__body,
+.nr-token__pulse {
+  transform-origin: 50% 100%;
+}
+
+.nr-token[data-pulsing='true'] .nr-token__pulse {
+  animation: nr-pulse 900ms ease-in-out infinite;
+}
+
+.nr-token svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nr-token[data-pose='idle'] svg {
+  transform-origin: 50% 100%;
+  animation: nr-breathe 2.6s ease-in-out infinite;
+}
+
+.nr-token[data-token-player='1'][data-pose='idle'] svg {
+  animation-delay: -1.3s;
+}
+
+/* A glow under the token whose turn it is. */
+.nr-token__glow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -9px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--nr-token-color);
+  box-shadow: 0 0 16px 6px var(--nr-token-color);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.nr-token[data-active='true'] .nr-token__glow {
+  opacity: 0.9;
+}
+
+.nr-sash-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: nr-flutter 1.1s ease-in-out infinite alternate;
+}
+
+.nr-munch-slice {
+  transform-box: fill-box;
+  transform-origin: 10% 50%;
+  animation: nr-munch 520ms ease-in-out infinite alternate;
+}
+
+.nr-chew {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: nr-chew 260ms ease-in-out infinite alternate;
+}
+
+/* The number of the square a token lands on, big for a moment. */
+.nr-pop {
+  position: absolute;
+  z-index: 5;
+  min-width: 1.3em;
+  padding: 0 0.25em;
+  border: 6px solid #1d2440;
+  border-radius: 0.45em;
+  background: #ffffff;
+  box-shadow: 0 6px 0 rgba(29, 36, 64, 0.22);
+  color: #1d2440;
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: nr-pop 1100ms ease-out both;
+}
+
+/* ---- Spinners and the turn ring -------------------------------------------------------- */
+
+.nr-hud-spinner {
+  position: absolute;
+  z-index: 10;
+}
+
+.nr-spinner {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    opacity 400ms ease-out,
+    transform 400ms ease-out;
+}
+
+.nr-spinner[aria-disabled='true'] {
+  cursor: default;
+}
+
+.nr-spinner[data-dim='true'] {
+  opacity: 0.6;
+  transform: scale(0.86);
+}
+
+.nr-spinner__bounce,
+.nr-spinner__face-plate,
+.nr-spinner__dial {
+  position: absolute;
+  inset: 0;
+}
+
+.nr-spinner[data-waiting='true'] .nr-spinner__bounce {
+  animation: nr-spinner-wait 1.2s ease-in-out infinite;
+}
+
+.nr-spinner__dial {
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.nr-spinner__dial svg,
+.nr-spinner__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nr-spinner__face {
+  position: absolute;
+  top: 35.5%;
+  left: 35.5%;
+  width: 29%;
+  height: 29%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.nr-spinner__face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The big glowing ring around the spinner of whoever's turn it is. */
+.nr-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  border: 10px solid #ffd23f;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #1d2440,
+    inset 0 0 0 5px #1d2440,
+    0 0 30px 12px rgba(255, 236, 140, 0.8);
+  pointer-events: none;
+  transition: transform 600ms cubic-bezier(0.5, 0, 0.3, 1.15) 250ms;
+}
+
+.nr-ring::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border: 7px solid rgba(255, 244, 190, 0.95);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.nr-ring[data-waiting='true']::after {
+  animation: nr-ring-pulse 1.2s ease-out infinite;
+}
+
+/* ---- Picking ninjas --------------------------------------------------------------------- */
+
+.nr-pick {
+  position: absolute;
+  inset: 0;
+}
+
+.nr-pick__roofs {
+  position: absolute;
+  left: -60px;
+  right: -60px;
+  bottom: -80px;
+  display: flex;
+  border-top: 5px solid #1d2440;
+}
+
+.nr-pick__roofs span {
+  flex: 1;
+  border-right: 5px solid #1d2440;
+}
+
+.nr-pick__pizza {
+  position: absolute;
+}
+
+.nr-seat {
+  position: absolute;
+  border: 6px dashed rgba(29, 36, 64, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 248, 236, 0.5);
+}
+
+.nr-seat:not([data-token='']) {
+  border-style: solid;
+  border-color: #1d2440;
+  background: rgba(255, 248, 236, 0.85);
+}
+
+.nr-seat__ring {
+  position: absolute;
+  inset: -24px;
+  border: 12px solid #ffd23f;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #1d2440,
+    inset 0 0 0 5px #1d2440,
+    0 0 30px 12px rgba(255, 236, 140, 0.8);
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
+}
+
+.nr-seat[data-picking='true'] .nr-seat__ring {
+  opacity: 1;
+  transform: scale(1);
+  animation: nr-ring-breathe 1.2s ease-in-out infinite alternate;
+}
+
+.nr-seat__token {
+  position: absolute;
+  top: 6%;
+  bottom: 10%;
+  left: 18%;
+  right: 18%;
+}
+
+.nr-seat__token svg,
+.nr-choice__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nr-choices {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.nr-choice {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 250ms ease-out;
+}
+
+.nr-choice[data-taken='true'] {
+  opacity: 0.28;
+}
+
+.nr-choice[aria-disabled='true'] {
+  cursor: default;
+}
+
+.nr-choice__art {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.nr-choice[data-suggested='true'] .nr-choice__art {
+  animation: nr-suggest 1.4s ease-in-out infinite;
+}
+
+/* ---- Keyframes -------------------------------------------------------------------------- */
+
+@keyframes nr-drift {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(30px);
+  }
+}
+
+@keyframes nr-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.09, 1.07);
+  }
+}
+
+@keyframes nr-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.03);
+  }
+}
+
+@keyframes nr-flutter {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes nr-munch {
+  from {
+    transform: rotate(0deg) translate(0, 0);
+  }
+  to {
+    transform: rotate(-16deg) translate(-4px, 2px);
+  }
+}
+
+@keyframes nr-chew {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes nr-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  40% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes nr-numeral-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nr-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(18px) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -100%) translateY(-8px) scale(1.12);
+  }
+  30% {
+    transform: translate(-50%, -100%) translateY(-4px) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -100%) translateY(-8px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(-30px) scale(0.92);
+  }
+}
+
+@keyframes nr-pop-calm {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(-6px);
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -100%) translateY(-6px);
+  }
+}
+
+@keyframes nr-spinner-wait {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes nr-ring-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes nr-ring-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes nr-suggest {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes nr-glow {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- Calmer motion ---------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .nr-track {
+    transition-duration: 300ms;
+  }
+
+  .nr-ring {
+    transition-duration: 300ms;
+    transition-delay: 0ms;
+  }
+
+  .nr-clouds,
+  .nr-sash-tail,
+  .nr-token[data-pose='idle'] svg,
+  .nr-token[data-pulsing='true'] .nr-token__pulse,
+  .nr-spinner[data-waiting='true'] .nr-spinner__bounce,
+  .nr-choice[data-suggested='true'] .nr-choice__art,
+  .nr-seat[data-picking='true'] .nr-seat__ring,
+  .nr-ring[data-waiting='true']::after,
+  .nr-roof[data-lit='true'] .nr-roof__numeral {
+    animation: none;
+  }
+
+  /* What to tap next glows gently instead of bouncing. */
+  .nr-token[data-pulsing='true'] .nr-token__glow {
+    animation: nr-glow 1.6s ease-in-out infinite;
+  }
+
+  .nr-munch-slice,
+  .nr-chew {
+    animation-duration: 1.2s;
+  }
+
+  .nr-steam path {
+    animation-duration: 6s;
+  }
+
+  .nr-pop {
+    animation-name: nr-pop-calm;
+  }
+}

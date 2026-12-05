@@ -1,7 +1,8 @@
 import type { GameModule } from '@kit';
 import { Tile } from './Tile';
 
-// Placeholder until the Number Race session builds the game (see README.md).
+// Number Race (Pizza Rooftop Race): spin, then hop your ninja along numbered rooftops to the
+// pizza. See README.md. The levels match LEVELS in race.ts.
 const game: GameModule = {
   id: 'number-race',
   order: 2,
