@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeName, normalizeWords, random, type Profile } from '@kit';
 import game from './index';
-import { LEVEL_NAMES } from './levels';
+import { LEVEL_CHANGE, LEVEL_NAMES } from './levels';
 import { buildRound, LEVEL_COUNT, PLANS, ROAD_WIDTH, type Round, type ShapesPlan } from './rounds';
 import { SHAPES, type ShapeName } from './shapes';
 
@@ -51,6 +51,16 @@ describe('levels', () => {
     expect(LEVEL_COUNT).toBe(7);
     expect(LEVEL_NAMES).toHaveLength(LEVEL_COUNT);
     expect(game.levels).toEqual(LEVEL_NAMES);
+  });
+
+  it('moves up after 2 great rounds in a row, the rule the parent area shows', () => {
+    expect(LEVEL_CHANGE).toEqual({ upAfter: 2, downAfter: 2 });
+    expect(game.levelChange).toBe(LEVEL_CHANGE);
+  });
+
+  it('tells grown-ups how it uses the name and the words', () => {
+    expect(game.uses?.name).toMatch(/name/);
+    expect(game.uses?.words).toMatch(/words/);
   });
 
   it('drives every shape at some level, each at one level only', () => {

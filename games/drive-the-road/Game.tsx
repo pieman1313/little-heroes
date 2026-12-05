@@ -18,7 +18,8 @@ import {
 import { City, NIGHT } from './art';
 import { Drive } from './Drive';
 import { createEngine, type Engine } from './engine';
-import type { ShapeReport } from './notes';
+import { LEVEL_CHANGE } from './levels';
+import { roundNote, type ShapeReport } from './notes';
 import type { ShapeOutcome } from './rating';
 import { buildRound, LEVEL_COUNT, type Round } from './rounds';
 
@@ -55,7 +56,7 @@ function nextPlay(level: number, profile: Profile, rng: Rng, previous?: Play): P
 }
 
 function NightDrive({ exit }: GameProps) {
-  const { level, recordRound } = useProgress(GAME_ID, LEVEL_COUNT);
+  const { level, recordRound } = useProgress(GAME_ID, LEVEL_COUNT, LEVEL_CHANGE);
   const profile = useProfile();
   const pictures = usePictures(GAME_ID, 'garage');
   const [rng] = useState(() => random());
@@ -84,7 +85,9 @@ function NightDrive({ exit }: GameProps) {
     results.current.push(result);
     reports.current.push({ label, departures, slow });
     setDone(results.current.length);
-    if (results.current.length === shapes.length) recordRound(averageResult(results.current));
+    if (results.current.length === shapes.length) {
+      recordRound(averageResult(results.current), roundNote(reports.current, play.round.unit));
+    }
   };
 
   const playAgain = () => {

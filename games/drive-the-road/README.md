@@ -43,6 +43,8 @@ Rate each shape, and the round by the average, for `useProgress`:
 - **hard**: it left the road 6 or more times, or the shape took more than 3 × its expected time
 - **ok**: anything else
 
+The level goes up after **2** great rounds in a row, sooner than the usual 3, and down after 2 hard ones: `LEVEL_CHANGE` in `levels.ts`, passed to `useProgress` and declared as `levelChange` in `index.ts` so the parent area can explain it.
+
 With no name set, levels 6–7 use the words list; if that's empty too, they use A, M, T and O.
 
 ## Letter paths
@@ -90,7 +92,7 @@ Where this spec left a choice open, the game does this:
 - **Stroke order.** The square: down the left side, across the top, down the right side, across the bottom. T: the stem, then the bar. B: the stem, then each bump as its own road. M and N: the stem, then the rest in one road. Letters stand between a cap line at y = 25 and a baseline at y = 75; breves and circumflexes sit above, commas below, far enough apart that the roads don't merge.
 - **Rating.** The expected time is the roads' length at 160 px a second, plus 1.2 s per road, counted from his first touch and leaving out the car's hops. A shape that stayed on the road but took more than 3 × that time is `hard`: `hard` wins over `great`.
 - **Off the road.** The car stops with blinking hazard lights (under 1.5 blinks a second), one gentle `boing` plays, and a soft warm light breathes on the road's edge where the finger went off. The car's glow pulses and it bounces every 1.4 s to call the finger back. Lifting the finger keeps all that until he touches the car again; then the light fades away.
-- **For grown-ups.** Each shape reports how often the finger left the road and whether it took more than 3 × its expected time; the round's note sums that up in plain English, such as "Left the road 3 times, mostly on the circle." or "All 4 shapes driven cleanly." (`notes.ts`).
+- **For grown-ups.** Each shape reports how often the finger left the road and whether it took more than 3 × its expected time; the round's note sums that up in plain English, such as "Left the road 3 times, mostly on the circle." or "All 4 shapes driven cleanly." (`notes.ts`), and goes to `recordRound`, so the game's page in the parent area shows it. `uses` in `index.ts` says how the game uses the name and the extra words.
 - **The garage.** It sits straight past the end of the last road when there's room, otherwise beside it, always clear of every road and of the home button.
 - **Hints.** The hand demonstrates the start of the road when a round begins, after 8 idle seconds, and after two taps that miss the car (the car also bounces).
 - **Debug views** (development builds only): `#/play/drive-the-road?debug=letters` and `?debug=shapes` show each stroke in its own color with a numbered start and direction arrows, over the road as wide as the game draws it.

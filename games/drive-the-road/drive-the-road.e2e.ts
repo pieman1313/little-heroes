@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { holdHome, openApp, readStorage } from '../../e2e/helpers';
+import { holdHome, openApp, openParentArea, readStorage } from '../../e2e/helpers';
 
 interface Point {
   x: number;
@@ -102,9 +102,12 @@ async function driveShape(page: Page, from = 0): Promise<void> {
 /** Level 1's straight-line shapes. */
 const STRAIGHT = /^(line-down|line-across|rails|fence|corner|steps)$/;
 
-test('drives a whole level 1 round by touch, then rates it', async ({ page }) => {
+test('drives a whole level 1 round by touch, rates it and moves up sooner', async ({ page }) => {
   test.setTimeout(120_000);
-  await openApp(page, '#/play/drive-the-road?seed=1');
+  // One great round already: a second in a row moves him up.
+  await openApp(page, '#/play/drive-the-road?seed=1', {
+    'progress:drive-the-road': { level: 1, recent: ['great'] },
+  });
   const game = page.getByTestId('drive-the-road');
   await expect(game).toHaveAttribute('data-level', '1');
   await expect(game).toHaveAttribute('data-shapes', '4');
@@ -126,17 +129,26 @@ test('drives a whole level 1 round by touch, then rates it', async ({ page }) =>
   expect(driven[3]).toBe('waves');
 
   await expect(page.getByTestId('all-done')).toBeVisible({ timeout: 10_000 });
-  // No finger left the road: a great round, recorded for the level.
+  // No finger left the road: a great round, the second in a row, so up to level 2, with a note
+  // about the round for grown-ups.
+  const note = 'All 4 shapes driven cleanly.';
   await expect
     .poll(() => readStorage(page, 'progress:drive-the-road'))
-    .toEqual({ level: 1, recent: ['great'] });
+    .toEqual({ level: 2, recent: [], note });
 
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(page.getByTestId('all-done')).toHaveCount(0);
+  await expect(game).toHaveAttribute('data-level', '2');
   await expect(game).toHaveAttribute('data-shape-index', '0');
   await expect(page.getByTestId('drive')).toHaveAttribute('data-phase', 'play');
   await holdHome(page);
   await expect(page).toHaveURL(/#\/$/);
+
+  // The game's page in the parent area shows the note.
+  await openParentArea(page);
+  await page.getByRole('link', { name: 'Games' }).click();
+  await page.getByRole('link', { name: 'Settings for Drive the Road' }).click();
+  await expect(page.getByText(note)).toBeVisible();
 });
 
 test('the car moves only along the road, only forward, and waits off the road', async ({
