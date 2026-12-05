@@ -1,6 +1,6 @@
 # Letters of My Name: "Power Name"
 
-**Status:** Not started
+**Status:** Done
 
 Drag glowing letter stones into the slots on the hero's sword to spell his name. When the name is complete, the sword powers up.
 
@@ -72,12 +72,24 @@ Rate each word, and the round by the average, for `useProgress`:
 
 ## Acceptance criteria
 
-- [ ] Builds his name from the profile at every level, with Romanian letters and repeated letters.
-- [ ] Wrong drops float back gently and right drops snap in; nothing punishing.
-- [ ] Levels as in the table; levels change through `useProgress`, and the parent can set one.
-- [ ] Words of up to 12 letters fit at 1024 × 768.
-- [ ] The finish card shows the word, and the `portrait` photo when set.
-- [ ] Unit tests for word splitting, slot matching and the level rules; e2e tests that complete a name at levels 1 and 2.
+- [x] Builds his name from the profile at every level, with Romanian letters and repeated letters.
+- [x] Wrong drops float back gently and right drops snap in; nothing punishing.
+- [x] Levels as in the table; levels change through `useProgress`, and the parent can set one.
+- [x] Words of up to 12 letters fit at 1024 × 768.
+- [x] The finish card shows the word, and the `portrait` photo when set.
+- [x] Unit tests for word splitting, slot matching and the level rules; e2e tests that complete a name at levels 1 and 2.
+
+## Notes from the build
+
+Choices this spec left open, so later changes stay consistent:
+
+- **Long words.** A word with more than 12 letters plays the whole parts that fit (`ANA-MARIA POPESCU` plays as `ANA-MARIA`); a single part longer than 12 letters plays whole, with smaller slots. Up to 12 letters with up to two separators fit at 1024 × 768 with slots of at least 72 px. When the whole scene doesn't fit, the blade stays on screen and the hilt and hero reach past the left edge.
+- **Too few extra words.** MAMA and TATA fill in (then ANA), so a round never repeats a word.
+- **Extra stones.** Level 3: plain letters that look like none of the word's letters. Level 4: up to two look-alikes of the word's letters, the rest clearly different. Level 5: any letters not in the word.
+- **Drops.** A drop near the blade that no slot takes is a wrong drop: `boing`, and the stone floats home. A drop away from the blade just floats home and isn't counted. A stone can be caught again while it floats home.
+- **Help that counts toward `hard`:** the glow after two wrong drops in a row (once per streak) and each idle hint. The first-time hint doesn't count.
+- **The power-up.** Each letter lights up with a rising bell note (synthesized with `getAudio()`), then the hero raises the sword and the kit's big `Celebration` plays the fanfare while the dragon loops.
+- **Finish card.** A big round arrow button appears after 1.2 s and goes on to the next word; when he's idle on the card, the hand taps it. With several portraits, the words take turns.
 
 ## Not in v1
 

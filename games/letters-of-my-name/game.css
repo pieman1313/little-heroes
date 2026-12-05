@@ -1,0 +1,578 @@
+/* Letters of My Name. Every class starts with lm-; only transform and opacity animate. */
+
+.lm-game {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Full-stage drawings that never take a touch. */
+.lm-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---- The sword and its slots ------------------------------------------------------------ */
+
+.lm-sword {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.lm-arm {
+  will-change: transform;
+}
+
+.lm-sword__glow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 240, 160, 0.95),
+    rgba(255, 214, 63, 0.5) 60%,
+    rgba(255, 214, 63, 0)
+  );
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.lm-game[data-powered='true'] .lm-sword__glow {
+  opacity: 1;
+}
+
+.lm-slot {
+  position: absolute;
+}
+
+.lm-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lm-slot__socket {
+  position: absolute;
+  inset: 0;
+}
+
+/* The letter's outline in an empty slot: clear, faint, or none (level 5, after a peek). */
+.lm-outline {
+  transition: opacity 700ms ease;
+}
+
+.lm-outline[data-outline='clear'] {
+  opacity: 0.7;
+}
+
+.lm-outline[data-outline='faint'] {
+  opacity: 0.2;
+}
+
+.lm-outline[data-outline='none'] {
+  opacity: 0;
+}
+
+/* From level 2 only the next slot takes a stone, and it pulses. */
+.lm-slot__ring {
+  position: absolute;
+  inset: -8px;
+  border: 6px solid #ffffff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 14px 3px rgba(255, 255, 255, 0.85),
+    inset 0 0 10px 2px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+}
+
+.lm-slot[data-open='true'] .lm-slot__ring,
+.lm-slot[data-glow='true'] .lm-slot__ring {
+  animation: lm-ring 1.4s ease-in-out infinite;
+}
+
+.lm-slot[data-open='true'] .lm-slot__socket {
+  animation: lm-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes lm-ring {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes lm-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Glows: soft, slow pulses (well under 3 a second). */
+.lm-slot__glow,
+.lm-stone__glow {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 250, 200, 1),
+    rgba(255, 220, 80, 0.65) 55%,
+    rgba(255, 220, 80, 0)
+  );
+  opacity: 0;
+}
+
+/* Help after two wrong drops: a strong golden halo that stands out on the grass. */
+.lm-slot[data-glow='true'] .lm-slot__glow,
+.lm-stone[data-glow='true'] .lm-stone__glow {
+  inset: -42%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 250, 205, 1) 52%,
+    rgba(255, 214, 63, 0.95) 62%,
+    rgba(255, 214, 63, 0.55) 80%,
+    rgba(255, 214, 63, 0)
+  );
+  animation: lm-glow 1.2s ease-in-out infinite;
+}
+
+/* On the golden blade, a slot's help glow is white. */
+.lm-slot[data-glow='true'] .lm-slot__glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 1) 52%,
+    rgba(255, 255, 255, 0.85) 64%,
+    rgba(255, 255, 255, 0)
+  );
+}
+
+@keyframes lm-glow {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* A placed stone, and the word lighting up from left to right when it's complete. */
+.lm-slot__stone {
+  position: absolute;
+  inset: 0;
+}
+
+.lm-slot__pop {
+  position: absolute;
+  inset: 0;
+}
+
+.lm-slot__lit {
+  position: absolute;
+  inset: -24%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 236, 140, 0.75) 50%,
+    rgba(255, 236, 140, 0)
+  );
+  opacity: 0;
+}
+
+.lm-game[data-reading='true'] .lm-slot__lit {
+  animation: lm-lit 600ms ease-out both;
+  animation-delay: calc(var(--i) * var(--step) + var(--read-start));
+}
+
+.lm-game[data-reading='true'] .lm-slot__pop {
+  animation: lm-read 520ms ease-out both;
+  animation-delay: calc(var(--i) * var(--step) + var(--read-start));
+}
+
+@keyframes lm-lit {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+@keyframes lm-read {
+  from {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.2);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.lm-spark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.lm-spark svg {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+}
+
+.lm-bolt {
+  opacity: 0;
+  animation: lm-bolt 900ms ease-in-out both;
+}
+
+@keyframes lm-bolt {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+}
+
+/* ---- Stones on the grass ---------------------------------------------------------------- */
+
+.lm-stone {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+  cursor: grab;
+}
+
+.lm-stone[data-holding='true'] {
+  z-index: 6;
+  cursor: grabbing;
+}
+
+.lm-stone__shadow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--d) * 0.78);
+  height: calc(var(--d) * 0.22);
+  margin-top: calc(var(--d) * 0.38);
+  margin-left: calc(var(--d) * -0.39);
+  border-radius: 50%;
+  background: rgba(29, 36, 64, 0.2);
+  transition: opacity 250ms ease-out;
+}
+
+/* Lifted off the grass, a stone leaves its shadow behind. */
+.lm-stone[data-holding='true'] .lm-stone__shadow,
+.lm-stone[data-returning='true'] .lm-stone__shadow {
+  opacity: 0;
+}
+
+.lm-stone__float {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin-top: calc(var(--d) / -2);
+  margin-left: calc(var(--d) / -2);
+  animation: lm-float 3.2s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+.lm-stone[data-holding='true'] .lm-stone__float {
+  animation: none;
+}
+
+@keyframes lm-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.lm-stone__body {
+  position: absolute;
+  inset: 0;
+  transition: transform 140ms ease-out;
+  animation: lm-appear 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: var(--appear);
+}
+
+.lm-stone[data-holding='true'] .lm-stone__body {
+  transform: scale(1.12);
+}
+
+/* They glow softly while they wait. */
+.lm-stone__glow {
+  inset: -14%;
+  animation: lm-soft-glow 2.8s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes lm-soft-glow {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes lm-appear {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Leftover stones fade away while the sword powers up. */
+.lm-game[data-reading='true'] .lm-stone {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease-out;
+}
+
+/* ---- The dragon and the grown-up hint ---------------------------------------------------- */
+
+.lm-dragon {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.lm-dragon__wing {
+  transform-box: fill-box;
+  transform-origin: 100% 80%;
+  animation: lm-flap 1.8s ease-in-out infinite;
+}
+
+.lm-dragon__wing--right {
+  transform-origin: 0% 80%;
+  animation-name: lm-flap-right;
+}
+
+@keyframes lm-flap {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes lm-flap-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+.lm-noname {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 7;
+  width: 84px;
+  height: 84px;
+  pointer-events: none;
+  animation: lm-noname 3s ease-in-out infinite;
+}
+
+@keyframes lm-noname {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+/* ---- The finish card --------------------------------------------------------------------- */
+
+.lm-card {
+  position: absolute;
+  inset: 0;
+  /* Under the house button (z 10), so he can always go home. */
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vh;
+  background: rgba(255, 248, 236, 0.8);
+  animation: lm-fade-in 300ms ease-out both;
+}
+
+.lm-card__frame {
+  position: relative;
+  animation: lm-pop-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.lm-card__frame img {
+  position: absolute;
+  top: 7%;
+  left: 7%;
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.lm-card__frame svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lm-card__crown {
+  animation: lm-pop-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.lm-card__banner {
+  animation: lm-pop-in 520ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.lm-card__banner svg {
+  display: block;
+  max-width: 94vw;
+  height: auto;
+  overflow: visible;
+}
+
+.lm-card__next {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+}
+
+/* The button keeps its place but appears only after a moment, like AllDone's. */
+.lm-card__next[data-ready='false'] {
+  visibility: hidden;
+}
+
+.lm-card__next::before {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: rgba(255, 210, 63, 0.55);
+  content: '';
+  opacity: 0;
+}
+
+.lm-card__next[data-ready='true']::before {
+  animation: lm-halo 1.6s 600ms ease-in-out infinite;
+}
+
+.lm-next {
+  position: relative;
+  display: block;
+  width: min(22vh, 150px);
+  height: min(22vh, 150px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 120ms ease-out;
+}
+
+.lm-card__next[data-ready='true'] .lm-next {
+  animation: lm-pop-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.lm-next:active {
+  transform: scale(0.92);
+}
+
+@keyframes lm-halo {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes lm-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lm-pop-in {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* ---- Calmer motion ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-stone__float,
+  .lm-noname,
+  .lm-dragon__wing {
+    animation: none;
+  }
+
+  .lm-slot[data-open='true'] .lm-slot__socket {
+    animation: none;
+  }
+
+  .lm-stone__body,
+  .lm-card__frame,
+  .lm-card__crown,
+  .lm-card__banner,
+  .lm-card__next[data-ready='true'] .lm-next {
+    animation-duration: 1ms;
+  }
+
+  .lm-game[data-reading='true'] .lm-slot__pop {
+    animation: none;
+  }
+}
