@@ -524,6 +524,15 @@
   text-decoration: none;
 }
 
+.how-to {
+  margin: 4px 0 12px;
+  padding-left: 24px;
+}
+
+.how-to li {
+  margin: 6px 0;
+}
+
 .levels {
   display: flex;
   flex-direction: column;

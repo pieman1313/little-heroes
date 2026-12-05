@@ -106,3 +106,13 @@ test('works at the smallest and largest iPad sizes', async ({ page }) => {
     }
   }
 });
+
+test('a quick tap on the house wiggles it: it wants a hold', async ({ page }) => {
+  await openApp(page, '#/play/freeze-dance');
+  const house = page.getByRole('button', { name: 'Home', exact: true });
+  await expect(house).toBeVisible();
+  await house.tap();
+  await expect(house).toHaveAttribute('data-nudge', 'true');
+  await expect(house).toHaveAttribute('data-nudge', 'false');
+  await expect(page).toHaveURL(/#\/play\/freeze-dance$/);
+});

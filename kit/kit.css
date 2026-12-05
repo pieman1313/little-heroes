@@ -142,6 +142,26 @@
   transform: scale(0.92);
 }
 
+.lh-hold[data-nudge='true'] .lh-hold__face {
+  animation: lh-wiggle 380ms ease-in-out;
+}
+
+@keyframes lh-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+
 .lh-hold__ring {
   fill: none;
   stroke-width: 9;

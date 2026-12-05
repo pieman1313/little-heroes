@@ -54,6 +54,19 @@ function GameDetail({ game }: { game: GameModule }) {
       </a>
       <section className="card">
         <h2>{game.title}</h2>
+        {game.howToPlay && game.howToPlay.length > 0 && (
+          <>
+            <h3 id="how-to-play">{t.howToPlay}</h3>
+            <ul className="how-to" aria-labelledby="how-to-play">
+              {game.howToPlay.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="muted">{t.everyGame}</p>
+      </section>
+      <section className="card">
         <h3>{t.levelTitle}</h3>
         <ol className="levels">
           {game.levels.map((label, index) => {

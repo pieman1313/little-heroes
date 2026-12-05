@@ -21,6 +21,14 @@ export function checkGame(path: string, game: GameModule | undefined): string[] 
     problems.push('Tile is missing');
   }
   if (typeof game.load !== 'function') problems.push('load should be () => import("./Game")');
+  if (
+    game.howToPlay !== undefined &&
+    (!Array.isArray(game.howToPlay) ||
+      game.howToPlay.length === 0 ||
+      game.howToPlay.some((item) => typeof item !== 'string' || !item.trim()))
+  ) {
+    problems.push('howToPlay should list a few short, non-empty sentences');
+  }
   const slotIds = new Set<string>();
   for (const slot of game.pictureSlots ?? []) {
     if (!slot.id || slotIds.has(slot.id))

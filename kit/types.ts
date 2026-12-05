@@ -10,6 +10,11 @@ export interface GameModule {
   title: string;
   /** Parent-facing description of each level, easiest first. */
   levels: string[];
+  /**
+   * Parent-facing: how the game is played, for a grown-up seeing it for the first time. A few
+   * short items in plain English, shown as a list on the game's page in the parent area.
+   */
+  howToPlay?: string[];
   /** Home-screen picture, recognizable without words. */
   Tile: ComponentType;
   pictureSlots?: PictureSlot[];

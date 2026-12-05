@@ -76,6 +76,10 @@ const game: GameModule = {
   order: 1,                            // position on the home screen
   title: 'Memory Pairs',               // parent-facing only
   levels: ['3 pairs, peek first', '4 pairs', '6 pairs', '8 pairs', '10 pairs, look-alikes'],
+  howToPlay: [                         // parent-facing: shown on the game's page under Games
+    'Tap two cards to turn them over. A matching pair joins the team along the bottom.',
+    'Hold the house in the top-left corner for a second to go back to the games.',
+  ],
   Tile,                                // home-screen picture, recognizable without words
   pictureSlots: [{ id: 'cards', label: 'Card pictures', max: 10 }],
   load: () => import('./Game'),        // each game is its own chunk
@@ -91,6 +95,7 @@ export interface GameModule {
   order: number;
   title: string;
   levels: string[];                    // parent-facing description of each level, easiest first
+  howToPlay?: string[];                // parent-facing: how it's played, a few short items
   Tile: React.ComponentType;
   pictureSlots?: PictureSlot[];
   load: () => Promise<{ default: React.ComponentType<GameProps> }>;
@@ -109,6 +114,8 @@ export interface GameProps {
 
 Until a game is built, the foundation leaves a placeholder (`index.ts`, `Tile.tsx`, `Game.tsx`) in its folder that shows a "coming soon" picture: the world's tile behind the kit's `SleepingHero`, and the home button. The game's session replaces it. `app/games.test.ts` checks every folder against this contract (id matches the folder, unique slot ids, at least one level…), so a mistake fails `npm test` instead of showing up on the tablet.
 
+`howToPlay` is for a grown-up seeing the game for the first time (a parent, a grandparent): a few short items in plain English about what the child does, what the grown-up can do along, how help appears and how the game ends. The parent area lists it on the game's page under Games, with a note that every game is left by holding the house; text never appears on the child's screens.
+
 Each tile is an `<svg>` that fills its card (about 1.4 : 1 landscape); the placeholder tiles use a `0 0 280 200` viewBox with `preserveAspectRatio="xMidYMid slice"`.
 
 ## The kit
@@ -119,7 +126,7 @@ Everything games share lives in `kit/` and is imported from `@kit`. The foundati
 |---|---|
 | `GameStage` | Full-screen stage for a game: landscape layout, safe-area padding, touch hardening, and a "turn the tablet" picture in portrait. `background` is a CSS background that bleeds to the screen edges; children are laid out inside the safe area. |
 | `useStageSize()` | Inside a `GameStage`: the safe area's `{ width, height }` in CSS px, updated on resize, for sizing cards, tracks and roads |
-| `HomeButton` | House button in the top-left corner: `<HomeButton onExit={exit} />`. It exits after a 1-second hold (a ring fills up), so stray taps don't end the game. |
+| `HomeButton` | House button in the top-left corner: `<HomeButton onExit={exit} />`. It exits after a 1-second hold (a ring fills up), so stray taps don't end the game; a quick tap only makes it wiggle, a hint that it wants a hold. |
 | `HintHand` | Animated hand that demonstrates a tap (`gesture="tap" at={target}`), or a drag along a path (`gesture="drag" path={[from, …, to]}`), twice, then fades; any touch hides it. Targets are points in the container's CSS px, elements or refs. Mount it to show a hint, with a new `key` to show another; `onDone` fires when it's gone. |
 | `Celebration` | Stars or confetti burst with a matching sound (`chime` or `fanfare`); `size="small"` or `"big"`, optional `at` (origin), `sound`, `onDone`. Give it a new `key` to celebrate again. |
 | `AllDone` | End-of-round screen: a big celebration, then a play-again button and a home button (`onPlayAgain`, `onHome`), which appear after 1.4 s so stray taps can't hit them |

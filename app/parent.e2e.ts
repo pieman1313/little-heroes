@@ -176,3 +176,15 @@ test('About shows the version and install instructions', async ({ page }) => {
   await expect(page.getByTestId('app-version')).toHaveText(/^[0-9a-f]{7}$|^dev$/);
   await expect(page.getByText(/Add to Home Screen/)).toBeVisible();
 });
+
+test('each game page explains how to play it', async ({ page }) => {
+  await openApp(page);
+  await openParentArea(page);
+  await page.getByRole('link', { name: 'Games' }).click();
+  await page.getByRole('link', { name: 'Settings for Freeze Dance' }).click();
+  await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'How to play' }).getByRole('listitem'),
+  ).not.toHaveCount(0);
+  await expect(page.getByText(/hold the house in the top-left corner/i).first()).toBeVisible();
+});

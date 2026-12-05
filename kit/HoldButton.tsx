@@ -20,7 +20,8 @@ export interface HoldButtonProps {
 
 /**
  * A button that acts only after a deliberate hold: a ring fills while it's held, and
- * letting go early resets it. Follows one finger; others are ignored.
+ * letting go early resets it with a little wiggle, a hint that it wants a hold. Follows one
+ * finger; others are ignored.
  */
 export function HoldButton({
   label,
@@ -33,6 +34,7 @@ export function HoldButton({
   style,
 }: HoldButtonProps) {
   const [holding, setHolding] = useState(false);
+  const [nudge, setNudge] = useState(false);
   const pointer = useRef<number | null>(null);
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
@@ -46,6 +48,8 @@ export function HoldButton({
     if (event.pointerId !== pointer.current) return;
     pointer.current = null;
     setHolding(false);
+    // Let go too soon: wiggle.
+    if (event.type === 'pointerup') setNudge(true);
   };
 
   return (
@@ -54,6 +58,7 @@ export function HoldButton({
       aria-label={label}
       className={className ? `lh-hold ${className}` : 'lh-hold'}
       data-holding={holding}
+      data-nudge={nudge}
       style={
         {
           ...style,
@@ -67,6 +72,7 @@ export function HoldButton({
       onLostPointerCapture={stop}
       onContextMenu={(event) => event.preventDefault()}
       onAnimationEnd={(event) => {
+        if (event.animationName === 'lh-wiggle') setNudge(false);
         if (event.animationName !== 'lh-ring-fill' || pointer.current === null) return;
         pointer.current = null;
         setHolding(false);

@@ -31,7 +31,7 @@ export const strings = {
 
   welcome: {
     title: 'Welcome to Little Heroes',
-    body: 'Add your child’s name so the letter games can use it. You can do this later too: hold the gear on the home screen for 2 seconds.',
+    body: 'Add your child’s name so the letter games can use it. Under Games you’ll find how each game is played. You can come back here any time: hold the gear on the home screen for 2 seconds.',
     skip: 'Skip for now',
     done: 'Done, start playing',
   },
@@ -76,7 +76,10 @@ export const strings = {
 
   games: {
     title: 'Games',
-    help: 'Levels change by themselves as your child plays. You can also set one here.',
+    help: 'Tap a game to see how it’s played and to choose its level and pictures. Levels also change by themselves as your child plays.',
+    howToPlay: 'How to play',
+    everyGame:
+      'In every game, hold the house in the top-left corner for a second to go back to the games. If nothing happens for a while, a hand shows the next move.',
     open: (title: string) => `Settings for ${title}`,
     back: 'All games',
     levelTitle: 'Level',
