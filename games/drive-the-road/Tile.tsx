@@ -1,6 +1,7 @@
 import { theme } from '@kit';
+import { CarArt } from './Car';
 
-const { ink, sun, sky } = theme.colors;
+const { ink, sun } = theme.colors;
 const line = {
   stroke: ink,
   strokeWidth: 5,
@@ -54,14 +55,9 @@ export function Tile() {
       <path d={ROAD} fill="none" stroke={ink} strokeWidth="34" strokeLinecap="round" />
       <path d={ROAD} fill="none" stroke="#3b4a8f" strokeWidth="26" strokeLinecap="round" />
       <path d={ROAD} fill="none" stroke="#ffd84a" strokeWidth="3" strokeDasharray="10 10" />
-      {/* The car, seen from above, headlights on */}
-      <g transform="translate(140 122)">
-        <path d="M30 -8L74 -22L74 22L30 8Z" fill="#fff3b0" opacity="0.45" />
-        <rect x="-32" y="-15" width="64" height="30" rx="13" fill="#2f45a8" {...line} />
-        <path d="M2 -11Q14 0 2 11L-8 11Q-2 0 -8 -11Z" fill={sky} {...line} strokeWidth="3.5" />
-        <path d="M-18 -6A7 7 0 1 0 -18 6A5.5 5.5 0 1 1 -18 -6Z" fill={sun} />
-        <circle cx="29" cy="-9" r="4" fill="#fff3b0" stroke={ink} strokeWidth="2.5" />
-        <circle cx="29" cy="9" r="4" fill="#fff3b0" stroke={ink} strokeWidth="2.5" />
+      {/* The hero's car, seen from above, headlights on */}
+      <g transform="translate(140 122) scale(0.62)">
+        <CarArt />
       </g>
     </svg>
   );

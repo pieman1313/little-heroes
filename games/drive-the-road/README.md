@@ -1,6 +1,6 @@
 # Drive the Road: "Night City Drive"
 
-**Status:** Not started
+**Status:** Done
 
 Steer the hero's car along glowing roads with a finger. The roads are handwriting strokes: lines, curves, a circle, a cross, a square, a triangle, then the letters of his name.
 
@@ -68,13 +68,31 @@ With no name set, levels 6–7 use the words list; if that's empty too, they use
 
 ## Acceptance criteria
 
-- [ ] The car moves only along the road and only forward; tapping elsewhere or dragging across can't skip ahead.
-- [ ] Leaving the road pauses without any penalty; coming back to the car carries on.
-- [ ] Each next stroke of a multi-stroke shape lights up at the right start, in handwriting order.
-- [ ] A–Z and Ă Â Î Ș Ț all exist and look right in the debug view; his name from the profile works, diacritics included.
-- [ ] Levels and rating as specified; the parent can set the level.
-- [ ] The car keeps up with the finger on an iPad, with no visible lag.
-- [ ] Unit tests for the nearest-point search and the progress rules; an e2e test that drags along a level 1 road with simulated touch.
+- [x] The car moves only along the road and only forward; tapping elsewhere or dragging across can't skip ahead.
+- [x] Leaving the road pauses without any penalty; coming back to the car carries on.
+- [x] Each next stroke of a multi-stroke shape lights up at the right start, in handwriting order.
+- [x] A–Z and Ă Â Î Ș Ț all exist and look right in the debug view; his name from the profile works, diacritics included.
+- [x] Levels and rating as specified; the parent can set the level.
+- [x] The car keeps up with the finger on an iPad, with no visible lag.
+- [x] Unit tests for the nearest-point search and the progress rules; an e2e test that drags along a level 1 road with simulated touch.
+
+## How it's built
+
+Where this spec left a choice open, the game does this:
+
+- **Rounds.** Levels 1–2 deal 6 shapes, levels 3–5 deal 5, every shape of the level before any repeats and never the same one twice in a row.
+- **Level 6.** His name letter by letter, in order. A short name is driven again until there are at least 4 letters (ANA → ANAANA); a long one 6 letters per round, carrying on where the last round stopped.
+- **Level 7.** His whole name, then each word in turn: a round takes whole words until it has at least 4 letters (ANA and MAMA, then TATA).
+- **Other letters.** A letter with a mark the alphabet doesn't have (É, Ü) is driven as its base letter; spaces, hyphens and other alphabets are skipped.
+- **Road widths.** 120, 104, 104, 88, 88, 88 and 70 px for levels 1–7.
+- **Stroke order.** The square: down the left side, across the top, down the right side, across the bottom. T: the stem, then the bar. B: the stem, then each bump as its own road. M and N: the stem, then the rest in one road. Letters stand between a cap line at y = 25 and a baseline at y = 75; breves and circumflexes sit above, commas below, far enough apart that the roads don't merge.
+- **Rating.** The expected time is the roads' length at 160 px a second, plus 1.2 s per road, counted from his first touch and leaving out the car's hops. A shape that stayed on the road but took more than 3 × that time is `hard`: `hard` wins over `great`.
+- **Off the road.** The car stops with blinking hazard lights that tick softly. Lifting the finger keeps the hazards on until he touches the car again.
+- **The garage.** It sits straight past the end of the last road when there's room, otherwise beside it, always clear of every road and of the home button.
+- **Hints.** The hand demonstrates the start of the road when a round begins, after 8 idle seconds, and after two taps that miss the car (the car also bounces).
+- **Debug views** (development builds only): `#/play/drive-the-road?debug=letters` and `?debug=shapes` show each stroke in its own color with a numbered start and direction arrows, over the road as wide as the game draws it.
+
+Code: `letters.ts` and `shapes.ts` hold the strokes; `rounds.ts` deals the rounds; `track.ts` (nearest-point search, forward-only progress, the off-road tolerance), `layout.ts` (fitting, stars, chevrons, the garage) and `rating.ts` are plain TypeScript with unit tests; `measure.ts` samples the paths with `getPointAtLength`; `Drive.tsx` drives one shape and `Game.tsx` runs the round. The e2e test reads the active road's points from its `data-path` attribute.
 
 ## Not in v1
 

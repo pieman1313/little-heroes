@@ -1,0 +1,183 @@
+/* Drive the Road. Every class starts with dtr- so it can't collide with the kit or other games.
+   Only transform and opacity are animated, and nothing flashes more than 3 times a second. */
+
+.dtr-game,
+.dtr-drive,
+.dtr-city {
+  position: absolute;
+  inset: 0;
+}
+
+.dtr-city {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dtr-drive {
+  animation: dtr-fade-in 350ms ease-out both;
+}
+
+.dtr-surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+  touch-action: none;
+}
+
+/* Chevrons light up in a wave that runs the way to drive. */
+.dtr-chevron {
+  opacity: 0.45;
+  animation: dtr-flow 1.4s ease-in-out infinite;
+}
+
+/* A soft glow pulses round the car while it waits for a finger, and at the next road's start. */
+.dtr-halo,
+.dtr-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: dtr-pulse 1.5s ease-out infinite;
+}
+
+/* Hazard lights: about 1.4 blinks a second. */
+.dtr-hazards {
+  animation: dtr-blink 700ms steps(1, end) infinite;
+}
+
+.dtr-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.dtr-star--taken {
+  animation: dtr-star-pop 380ms ease-out forwards;
+}
+
+.dtr-door {
+  transition: transform 450ms ease-in-out;
+}
+
+.dtr-garage[data-open='true'] .dtr-door {
+  transform: translateY(-58px);
+}
+
+/* The finished shape glows gold, like a finished drawing. */
+.dtr-finished-glow {
+  opacity: 0.45;
+  animation: dtr-gold-glow 1.1s ease-in-out 2;
+}
+
+.dtr-twinkle {
+  opacity: 0.35;
+  animation: dtr-twinkle 4s ease-in-out infinite;
+}
+
+@keyframes dtr-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dtr-flow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes dtr-pulse {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes dtr-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes dtr-star-pop {
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes dtr-glow {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes dtr-gold-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes dtr-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* Calmer motion: no flowing, twinkling or growing; slower, gentler pulses. */
+@media (prefers-reduced-motion: reduce) {
+  .dtr-drive {
+    animation-duration: 1ms;
+  }
+
+  .dtr-chevron {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .dtr-twinkle {
+    animation: none;
+  }
+
+  .dtr-halo,
+  .dtr-beacon {
+    animation: dtr-glow 3s ease-in-out infinite;
+  }
+
+  .dtr-star--taken {
+    animation: dtr-fade-out 250ms ease-out forwards;
+  }
+
+  .dtr-door {
+    transition-duration: 200ms;
+  }
+}
+
+@keyframes dtr-fade-out {
+  to {
+    opacity: 0;
+  }
+}
