@@ -1,6 +1,6 @@
 # Freeze Dance: "Lightning Freeze"
 
-**Status:** Not started
+**Status:** Done
 
 Music plays and the speedster hero dances, and so does he. When the music stops, everyone freezes.
 
@@ -56,13 +56,31 @@ There's no score to measure, so levels don't change on their own: the parent set
 
 ## Acceptance criteria
 
-- [ ] Music starts on the first tap on an iPad and an Android tablet.
-- [ ] Freezes come at random 6–15 s intervals, the music stops instantly, and a freeze is obvious from across a room.
-- [ ] A round ends with the cool-down, then `AllDone`.
-- [ ] All three levels work, and the parent can set the level.
-- [ ] Nothing flashes more than 3 times per second.
-- [ ] The screen stays on during a round.
-- [ ] Unit tests for the timeline and the sequencer's scheduling; an e2e test that plays a round with a fixed seed and the `fast` parameter.
+- [x] Music starts on the first tap on an iPad and an Android tablet. (Checked in Playwright's WebKit and Chromium, not yet on a physical tablet.)
+- [x] Freezes come at random 6–15 s intervals, the music stops instantly, and a freeze is obvious from across a room.
+- [x] A round ends with the cool-down, then `AllDone`.
+- [x] All three levels work, and the parent can set the level.
+- [x] Nothing flashes more than 3 times per second.
+- [x] The screen stays on during a round.
+- [x] Unit tests for the timeline and the sequencer's scheduling; an e2e test that plays a round with a fixed seed and the `fast` parameter.
+
+## How it's built
+
+Where this spec left a choice open, the game does this:
+
+- **The round.** 6–8 freezes, each after a random 6–15 s of dancing and lasting a random 3–6 s, then the ice cracks for 0.9 s before the music comes back. After the last freeze comes the cool-down: a stretch, three breaths in and out of one bar each of the 72 BPM cool-down music (about 3.3 s each way), and a rest while the last notes fade, about 27 s in all. A round lasts 1½–3½ minutes, 2⅓ on average.
+- **One clock.** The whole round is planned when it starts, from one seeded generator (`timeline.ts`), and played from the audio clock (`player.ts`). Each freeze's stop is scheduled on the audio clock at the very moment the screen freezes and ramps the music to silence in 20 ms. Where Web Audio isn't running (no sound device, or a browser that won't start it), the round follows wall time in silence rather than hanging; if the audio clock slips (an interruption), the music picks up again on the next bar.
+- **The music.** Six original loops in `loops.ts`, two each at 100, 120 and 140 BPM: Stroll (laid back, G) and Wobble (off-beat, A) are slow; Bounce (four on the floor, C) and Skip (a shuffle, F) are in the middle; Zoom (a galloping bass, D) and Rocket (an oom-pah, E) are fast. Breeze plays the cool-down: a soft heartbeat, long bass notes and a music-box lullaby. Each dance stretch picks a loop, never the same twice in a row; a loop picks up on the bar after the one a freeze cut off. The sequencer (`sequencer.ts`) schedules 150 ms ahead every 25 ms, and skips notes it's too late for after a hiccup instead of playing them all at once.
+- **Poses.** The hero is a skeleton of turning joints (`poses.ts`). The statue is a hero's statue: hands on hips, standing tall. At every level the freezes go through all six poses in a shuffled order before any comes back, never the same one twice in a row; the silhouette on Copy the pose is the same drawing in one flat color, on a big white disc left of the hero (who moves right to make room).
+- **Slow and fast.** Stretches alternate between slow (100 BPM) and fast (140 BPM), starting with either. The next stretch's snail or lightning bolt pops up big in the middle while the ice cracks, then settles at the top of the screen. The hero's dance matches: big slow waves, or running on the spot.
+- **The dance buddy.** One photo at a time from the `buddy` slot, the next one each stretch, in a round frame; without photos, a little cloud with a lightning tail. It bounces on the beat and freezes too.
+- **Pausing.** When the app is hidden, the music stops at once and the lightning button comes back. Tapping it dances the interrupted stretch again, goes on to the next one after a freeze, or starts the cool-down over.
+- **Hints.** The hand shows the tap on the lightning button 1.5 s after the button appears, then after every 8 idle seconds.
+- **Flashing.** The only repeating light change is the soft glow behind the hero pulsing once a beat (at most 2.3 times a second); each lightning trail glows once every two beats. A freeze turns the screen icy over a quarter of a second, at most once every 9 seconds.
+- **Reduced motion.** Dance moves at 40 % of their size, no lightning trails, no skid or shiver, and the ice fades in and out instead of growing and falling away.
+- **For tests and development.** `?fast` plays the same round about ten times quicker (0.6–1.5 s of dancing, 0.3–0.6 s frozen). The screen's state is on the game's root as `data-phase` (`ready`, `intro`, `dance`, `freeze`, `thaw`, `cooldown`, `paused`, `done`), `data-freeze`, `data-freezes`, `data-pose`, `data-loop`, `data-bpm`, `data-tempo`, `data-breath`, `data-breaths`, `data-ice` and `data-clock` (`audio` or `wall`). In development builds, `#/play/freeze-dance?debug=poses` shows every pose and dance move as the hero and as a silhouette.
+
+Code: `timeline.ts` plans a round and says what shows when; `player.ts` plays it from the audio clock; `loops.ts` and `sequencer.ts` make the music; `poses.ts` and `layout.ts` hold the hero's joints and the screen's layout. Each has unit tests, the sequencer's against the fake audio context in `testing.ts`. `Hero.tsx` draws the hero and moves its joints with the Web Animations API, `art.tsx` draws everything else, and `Game.tsx` wires it all to the kit. `freeze-dance.e2e.ts` plays seeded rounds at every level, pauses one, and sets the level from the parent area.
 
 ## Not in v1
 

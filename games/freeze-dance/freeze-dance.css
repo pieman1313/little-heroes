@@ -1,0 +1,605 @@
+/* Freeze Dance (Lightning Freeze). Every class starts with fd-.
+ *
+ * Nothing here flashes more than 3 times a second: the fastest repeating change is the
+ * glow's soft pulse, once a beat (at most 140 BPM, about 2.3 times a second). */
+
+/*
+ * The game covers the whole screen, under the safe-area insets too, and clips what reaches
+ * past it (the sky, the icy tint) without becoming scrollable: a focus or a scroll into view
+ * can never shift the stage.
+ */
+.fd-game {
+  position: absolute;
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  right: calc(-1 * env(safe-area-inset-right, 0px));
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* Everything is laid out in the safe area, the same box as the stage's frame. */
+.fd-safe {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+}
+
+.fd-safe > * {
+  position: absolute;
+}
+
+/* ---- The stage -------------------------------------------------------------------------- */
+
+.fd-backdrop {
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.fd-star {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: fd-twinkle 3.2s ease-in-out infinite;
+}
+
+.fd-beam {
+  transform-box: view-box;
+  animation: fd-sweep 7s ease-in-out infinite alternate;
+}
+
+.fd-beam--right {
+  animation-delay: -3.5s;
+}
+
+.fd-glow {
+  opacity: 0.32;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* The glow pulses once a beat while dancing: soft, never a flash. */
+.fd-game[data-phase='dance'] .fd-glow {
+  animation: fd-pulse var(--beat) ease-out infinite;
+}
+
+/* At a freeze, the lights and stars freeze too. */
+.fd-game[data-phase='freeze'] :is(.fd-star, .fd-beam),
+.fd-game[data-phase='thaw'] :is(.fd-star, .fd-beam) {
+  animation-play-state: paused;
+}
+
+@keyframes fd-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes fd-sweep {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes fd-pulse {
+  0% {
+    opacity: 0.62;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.32;
+    transform: scale(1);
+  }
+}
+
+/* ---- Ice -------------------------------------------------------------------------------- */
+
+/* Everything behind the hero turns icy blue. */
+.fd-tint {
+  inset: -120px;
+  background: #bfe9ff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease-out;
+}
+
+.fd-game[data-ice='on'] .fd-tint {
+  opacity: 0.74;
+}
+
+.fd-game[data-ice='crack'] .fd-tint {
+  opacity: 0;
+  transition: opacity 650ms ease-in 150ms;
+}
+
+.fd-frost {
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+
+.fd-frost svg {
+  display: block;
+  overflow: visible;
+}
+
+.fd-game[data-ice='on'] .fd-frost {
+  opacity: 1;
+}
+
+.fd-game[data-ice='crack'] .fd-frost {
+  opacity: 0;
+  transition: opacity 500ms ease-in 300ms;
+}
+
+/* Crystals grow in from the edges. */
+.fd-shard {
+  transform: scale(0);
+  transform-origin: 0 0;
+}
+
+.fd-game[data-ice='on'] .fd-shard {
+  animation: fd-grow 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+/* At the thaw they fall away. */
+.fd-game[data-ice='crack'] .fd-shard {
+  transform: scale(1);
+  animation: fd-fall 700ms ease-in both;
+  animation-delay: 0ms !important;
+}
+
+.fd-flake {
+  transform: scale(0);
+  transform-origin: 0 0;
+}
+
+.fd-game[data-ice='on'] .fd-flake {
+  animation: fd-flake-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.fd-game[data-ice='crack'] .fd-flake {
+  transform: scale(1);
+}
+
+.fd-cracks {
+  opacity: 0;
+}
+
+.fd-game[data-ice='crack'] .fd-cracks {
+  opacity: 1;
+  transition: opacity 120ms ease-out;
+}
+
+@keyframes fd-grow {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes fd-fall {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: translate(0, 40px) scale(0.6);
+  }
+}
+
+@keyframes fd-flake-in {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* ---- The hero ----------------------------------------------------------------------------- */
+
+.fd-hero {
+  z-index: 5;
+  transform-origin: 50% 96%;
+  transition: transform 420ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.fd-hero__inner {
+  position: absolute;
+  inset: 0;
+}
+
+.fd-hero__inner > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.fd-part {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* Skidding to a stop at the freeze, then a shiver as the ice cracks. */
+.fd-game[data-phase='freeze'] .fd-hero__inner {
+  animation: fd-skid 340ms ease-out both;
+}
+
+.fd-game[data-phase='thaw'] .fd-hero__inner {
+  animation: fd-shiver 130ms ease-in-out 4 alternate;
+}
+
+.fd-iceblock {
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out;
+}
+
+.fd-game[data-ice='on'] .fd-iceblock {
+  opacity: 1;
+  transform: none;
+}
+
+.fd-game[data-ice='crack'] .fd-iceblock {
+  opacity: 0;
+  transform: scale(1.1);
+  transition:
+    opacity 450ms ease-in,
+    transform 450ms ease-in;
+}
+
+.fd-trails {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* Each trail glows once every two beats, never faster. */
+.fd-trail {
+  opacity: 0;
+  animation: fd-trail calc(var(--beat) * 2) ease-in-out infinite;
+  animation-delay: calc(var(--beat) * var(--i));
+}
+
+.fd-streak {
+  animation: fd-streak calc(var(--beat) * 2) ease-in-out infinite;
+}
+
+.fd-streak--right {
+  animation-name: fd-streak-right;
+}
+
+@keyframes fd-skid {
+  0% {
+    transform: translateX(5%) skewX(-8deg);
+  }
+  55% {
+    transform: translateX(-1.5%) skewX(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes fd-shiver {
+  from {
+    transform: translateX(-1.2%);
+  }
+  to {
+    transform: translateX(1.2%);
+  }
+}
+
+@keyframes fd-trail {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40%,
+  60% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes fd-streak {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-14px);
+  }
+}
+
+@keyframes fd-streak-right {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(14px);
+  }
+}
+
+/* ---- The dance buddy ---------------------------------------------------------------------- */
+
+.fd-buddy {
+  z-index: 4;
+}
+
+.fd-buddy__hop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.fd-buddy__hop > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.fd-game[data-phase='ready'] .fd-buddy__hop,
+.fd-game[data-phase='paused'] .fd-buddy__hop {
+  animation: fd-bob 1.6s ease-in-out infinite;
+}
+
+.fd-game[data-phase='dance'] .fd-buddy__hop {
+  animation: fd-hop var(--beat) ease-in-out infinite;
+}
+
+.fd-game[data-phase='cooldown'] .fd-buddy__hop {
+  animation: fd-sway 3.4s ease-in-out infinite alternate;
+}
+
+.fd-photo {
+  position: absolute;
+  inset: 4%;
+  overflow: hidden;
+  border: 6px solid #ffffff;
+  border-radius: 50%;
+  outline: 5px solid #1d2440;
+  background: #ffffff;
+  box-shadow: 0 6px 0 rgba(29, 36, 64, 0.3);
+}
+
+.fd-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Frozen too. */
+.fd-buddy__ice {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: rgba(214, 243, 255, 0.72);
+  border: 5px solid #1d2440;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.fd-game[data-ice='on'] .fd-buddy__ice {
+  opacity: 1;
+}
+
+.fd-game[data-ice='crack'] .fd-buddy__ice {
+  opacity: 0;
+  transition: opacity 500ms ease-in;
+}
+
+@keyframes fd-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6%);
+  }
+}
+
+@keyframes fd-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  45% {
+    transform: translateY(-26%) scale(0.96, 1.04);
+  }
+}
+
+@keyframes fd-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* ---- Copy the pose ------------------------------------------------------------------------ */
+
+.fd-card {
+  z-index: 3;
+  filter: drop-shadow(0 8px 0 rgba(29, 36, 64, 0.3));
+}
+
+.fd-card__face {
+  position: absolute;
+  inset: 0;
+  animation: fd-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.fd-game[data-phase='thaw'] .fd-card__face {
+  animation: fd-shrink 300ms ease-in both;
+}
+
+@keyframes fd-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes fd-shrink {
+  to {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* ---- Slow and fast ------------------------------------------------------------------------ */
+
+/* The cue is placed where it settles (the top) and drawn big in the middle until then. */
+.fd-cue {
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 0 rgba(29, 36, 64, 0.3));
+  transition: transform 650ms cubic-bezier(0.5, 0, 0.2, 1) 1.4s;
+}
+
+.fd-cue[data-size='big'] {
+  transform: translate(var(--cue-x), var(--cue-y)) scale(var(--cue-scale));
+  animation: fd-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ---- The cool-down ------------------------------------------------------------------------ */
+
+.fd-breath {
+  z-index: 2;
+  pointer-events: none;
+  transform: scale(0.42);
+  transition:
+    transform var(--breath) ease-in-out,
+    opacity 800ms ease-in-out;
+  animation: fd-fade-in 900ms ease-out both;
+}
+
+.fd-breath[data-breath='in'] {
+  transform: scale(1);
+}
+
+.fd-breath[data-breath='rest'] {
+  opacity: 0;
+}
+
+.fd-breath-stars {
+  z-index: 6;
+  animation: fd-fade-in 900ms ease-out both;
+}
+
+.fd-breath-star {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fd-breath-star[data-lit='true'] {
+  transform: scale(1.25);
+}
+
+@keyframes fd-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The lightning button ----------------------------------------------------------------- */
+
+/* The button itself stays still (a steady target); the art inside pops in and gently pulses. */
+.fd-start {
+  z-index: 8;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fd-start__pulse {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation:
+    fd-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    fd-breathe 1.8s ease-in-out 420ms infinite;
+}
+
+.fd-start svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 120ms ease-out;
+}
+
+.fd-start:active svg {
+  transform: scale(0.92);
+}
+
+.fd-start:focus-visible {
+  outline: 6px solid #ffffff;
+  outline-offset: 6px;
+}
+
+@keyframes fd-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* ---- Calmer motion ------------------------------------------------------------------------ */
+
+/* Smaller moves, no trails (not drawn), and a simple frost fade instead of growing ice. */
+.fd-game[data-calm='true'] .fd-shard,
+.fd-game[data-calm='true'] .fd-flake {
+  animation: none !important;
+  transform: none;
+}
+
+.fd-game[data-calm='true'] .fd-hero__inner,
+.fd-game[data-calm='true'] .fd-beam,
+.fd-game[data-calm='true'] .fd-star,
+.fd-game[data-calm='true'] .fd-card__face {
+  animation: none !important;
+}
+
+.fd-game[data-calm='true'] .fd-hero {
+  transition-duration: 200ms;
+}
+
+.fd-game[data-calm='true'][data-phase='dance'] .fd-buddy__hop {
+  animation-name: fd-bob;
+}
+
+.fd-game[data-calm='true'] .fd-cue {
+  transition: none;
+}
+
+.fd-game[data-calm='true'] .fd-start__pulse {
+  animation: none;
+}
