@@ -74,7 +74,7 @@ export default defineConfig({
       workbox: {
         // Precache the whole app, every game included, so it all works offline.
         // (The plugin adds the manifest itself.)
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,mp3}'],
         // The first install takes control at once, so lazy game chunks load from the cache
         // even before the first reload. Later versions still wait for the home screen.
         clientsClaim: true,

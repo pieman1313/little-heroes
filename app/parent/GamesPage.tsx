@@ -2,6 +2,7 @@ import { pictureUrl, updateSlotIds, usePictureLibrary, useSlotIds } from '@kit/p
 import { greatRoundsToGo, resolveRule, toProgress } from '@kit/progress';
 import { useSettings } from '@kit/settings';
 import { storageKeys, useStored } from '@kit/storage';
+import { useEffect, useState, type ComponentType } from 'react';
 import { useProfile, useProgress, type GameModule, type PictureSlot } from '@kit';
 import { findGame, games } from '../games';
 import { strings } from '../strings';
@@ -96,12 +97,36 @@ function GameDetail({ game }: { game: GameModule }) {
           {t.reset}
         </button>
       </section>
+      {game.parentPanel && <GamePanel game={game} />}
       {game.pictureSlots?.map((slot) => (
         <SlotEditor key={slot.id} gameId={game.id} slot={slot} />
       ))}
       <SharedSettings game={game} />
     </>
   );
+}
+
+/** Grown-up panels already loaded this session, by game id. */
+const panels = new Map<string, ComponentType>();
+
+/** The game's own settings for grown-ups, loaded when its page first opens. */
+function GamePanel({ game }: { game: GameModule }) {
+  const [Panel, setPanel] = useState<ComponentType | null>(() => panels.get(game.id) ?? null);
+  useEffect(() => {
+    if (Panel || !game.parentPanel) return;
+    let cancelled = false;
+    game.parentPanel().then(
+      (module) => {
+        panels.set(game.id, module.default);
+        if (!cancelled) setPanel(() => module.default);
+      },
+      (error: unknown) => console.error('[parent] could not load the panel for', game.id, error),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [game, Panel]);
+  return Panel ? <Panel /> : null;
 }
 
 /** What moves this game's level, the ratings since it last moved, and the last round's note. */

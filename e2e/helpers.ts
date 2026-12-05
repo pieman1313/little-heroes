@@ -1,3 +1,4 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -9,6 +10,21 @@ import { expect, type Locator, type Page } from '@playwright/test';
  * await holdHome(page);
  * ```
  */
+
+const gamesDir = new URL('../games/', import.meta.url);
+
+/**
+ * Every game folder with an `index.ts`, in home-screen order (each `index.ts`'s `order`), so
+ * the app's tests keep passing as games are added.
+ */
+export const GAME_IDS: readonly string[] = readdirSync(gamesDir)
+  .filter((id) => existsSync(new URL(`${id}/index.ts`, gamesDir)))
+  .map((id) => {
+    const source = readFileSync(new URL(`${id}/index.ts`, gamesDir), 'utf8');
+    return { id, order: Number(/\border:\s*(\d+)/.exec(source)?.[1] ?? Infinity) };
+  })
+  .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+  .map((game) => game.id);
 
 /** Writes values straight into the app's IndexedDB store (database `little-heroes`, store `kv`). */
 export async function seedStorage(page: Page, entries: Record<string, unknown>): Promise<void> {

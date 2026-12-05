@@ -33,6 +33,13 @@ export interface GameModule {
   pictureSlots?: PictureSlot[];
   /** Each game is its own chunk: `() => import('./Game')`. */
   load: () => Promise<{ default: ComponentType<GameProps> }>;
+  /**
+   * The game's own settings for grown-ups, shown on its page in the parent area, below its
+   * level: `() => import('./ParentPanel')`. It loads only when that page opens. Render
+   * `<section className="card">` blocks and use the parent area's classes (`button`,
+   * `button--primary`, `muted`, `toggle`, `field`, `chips`).
+   */
+  parentPanel?: () => Promise<{ default: ComponentType }>;
 }
 
 /** When a level changes by itself: after this many great (up) or hard (down) rounds in a row. */

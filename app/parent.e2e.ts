@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { hold, makePhoto, openApp, openParentArea, readStorage } from '../e2e/helpers';
+import { GAME_IDS, hold, makePhoto, openApp, openParentArea, readStorage } from '../e2e/helpers';
 
 const gear = (page: Page) => page.getByRole('button', { name: /hold for 2 seconds/ });
 
@@ -35,7 +35,7 @@ test.describe('the parent gate', () => {
     }
     await expect(question).toHaveCount(0);
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.locator('.home__tile')).toHaveCount(5);
+    await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
   });
 
   test('the right answer opens the parent area', async ({ page }) => {
@@ -43,13 +43,13 @@ test.describe('the parent gate', () => {
     await openParentArea(page);
     await expect(page.getByRole('heading', { name: 'Child' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to games' }).click();
-    await expect(page.locator('.home__tile')).toHaveCount(5);
+    await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
   });
 
   test('the parent area stays locked without the gate', async ({ page }) => {
     await openApp(page, '#/parent/sound');
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.locator('.home__tile')).toHaveCount(5);
+    await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
   });
 });
 

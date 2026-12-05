@@ -19,7 +19,7 @@ interface HomeProps {
 const OPEN_AFTER_MS = 300;
 
 /**
- * His menu: one big picture tile per game, 3 + 2 in landscape, and a small gear for
+ * His menu: one big picture tile per game, in rows of three in landscape, and a small gear for
  * grown-ups. When today's play time is used up, a sleeping hero takes the tiles' place.
  */
 export function Home({ gateOpen, onGateOpenChange, onGatePassed }: HomeProps) {

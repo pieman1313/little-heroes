@@ -1,13 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { holdHome, openApp } from '../e2e/helpers';
-
-const GAMES = [
-  'memory-pairs',
-  'number-race',
-  'drive-the-road',
-  'letters-of-my-name',
-  'freeze-dance',
-];
+import { GAME_IDS, holdHome, openApp } from '../e2e/helpers';
 
 test('first launch opens the parent area at Child once, with a skip button', async ({ page }) => {
   await page.goto('./');
@@ -15,44 +7,51 @@ test('first launch opens the parent area at Child once, with a skip button', asy
   await expect(page.getByRole('heading', { name: 'Welcome to Little Heroes' })).toBeVisible();
   await page.getByRole('button', { name: 'Skip for now' }).click();
   await expect(page).toHaveURL(/#\/$/);
-  await expect(page.locator('.home__tile')).toHaveCount(5);
+  await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
 
   // The next launch goes straight to the home screen.
   await page.goto('about:blank');
   await page.goto('./');
-  await expect(page.locator('.home__tile')).toHaveCount(5);
+  await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
   await expect(page).not.toHaveURL(/parent/);
 });
 
-test('the home screen shows five wordless tiles, 3 + 2, in game order', async ({ page }) => {
+test('the home screen shows one wordless tile per game, in rows of three', async ({ page }) => {
   await openApp(page);
   const tiles = page.locator('.home__tile');
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(GAME_IDS.length);
   expect(await tiles.evaluateAll((all) => all.map((t) => t.getAttribute('data-game')))).toEqual(
-    GAMES,
+    GAME_IDS,
   );
 
-  // Three tiles on the first row and two, centered, on the second.
+  // Rows of three, each row centered: 3 + 2 for five games, 3 + 3 for six.
   const boxes = await tiles.evaluateAll((all) =>
     all.map((t) => {
       const r = t.getBoundingClientRect();
       return { x: r.x, y: r.y, w: r.width, h: r.height };
     }),
   );
-  const [a, b, c, d, e] = boxes.map((box) => ({ ...box, cx: box.x + box.w / 2 }));
-  expect(a && b && c && d && e).toBeTruthy();
-  if (!a || !b || !c || !d || !e) return;
-  expect(Math.abs(a.y - b.y) + Math.abs(b.y - c.y)).toBeLessThan(2);
-  expect(d.y).toBeGreaterThan(a.y + a.h - 1);
-  expect(Math.abs(d.y - e.y)).toBeLessThan(2);
-  expect(Math.abs((d.cx + e.cx) / 2 - b.cx)).toBeLessThan(2);
+  const rows: (typeof boxes)[] = [];
+  for (const box of boxes) {
+    const row = rows.find((r) => Math.abs((r[0]?.y ?? NaN) - box.y) < 2);
+    if (row) row.push(box);
+    else rows.push([box]);
+  }
+  expect(rows.map((row) => row.length)).toEqual(
+    Array.from({ length: Math.ceil(boxes.length / 3) }, (_, i) =>
+      Math.min(3, boxes.length - i * 3),
+    ),
+  );
+  const center = (row: typeof boxes) =>
+    ((row[0]?.x ?? 0) + (row.at(-1)?.x ?? 0) + (row.at(-1)?.w ?? 0)) / 2;
+  for (const row of rows) expect(Math.abs(center(row) - center(rows[0] ?? []))).toBeLessThan(2);
   for (const box of boxes) expect(Math.min(box.w, box.h)).toBeGreaterThanOrEqual(88);
 
   // Nothing to read on his screen.
   await expect(page.locator('.lh-stage')).toHaveText('');
 });
 
-for (const id of GAMES) {
+for (const id of GAME_IDS) {
   test(`the ${id} tile opens its game, and holding the house goes home`, async ({ page }) => {
     await openApp(page);
     await page.locator(`[data-game="${id}"]`).tap();
@@ -68,14 +67,14 @@ for (const id of GAMES) {
 
     await holdHome(page);
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.locator('.home__tile')).toHaveCount(5);
+    await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
   });
 }
 
 test('an unknown game goes back home', async ({ page }) => {
   await openApp(page, '#/play/not-a-game');
   await expect(page).toHaveURL(/#\/$/);
-  await expect(page.locator('.home__tile')).toHaveCount(5);
+  await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
 });
 
 test('used-up play time shows a sleeping hero instead of the tiles', async ({ page }) => {

@@ -1,8 +1,8 @@
 # Little Heroes
 
-Wordless, superhero-flavored tablet games for a 4-year-old. One installable web app (PWA) with five games, hosted on GitHub Pages and working fully offline.
+Wordless, superhero-flavored tablet games for a 4-year-old. One installable web app (PWA) with six games, hosted on GitHub Pages and working fully offline.
 
-Every game targets a skill that matters at this age, needs no reading and no voice, and runs entirely on the tablet: no accounts, ads, tracking or network calls.
+Every game targets a skill that matters at this age, needs no reading (and only the English game talks), and runs entirely on the tablet: no accounts, ads, tracking or network calls.
 
 **Live app:** https://pieman1313.github.io/little-heroes/ (once the foundation is merged)
 
@@ -15,12 +15,13 @@ Every game targets a skill that matters at this age, needs no reading and no voi
 | 3 | [Drive the Road](games/drive-the-road/README.md) | Night City Drive (*Batman*) | Pre-writing strokes, then the letters of his name |
 | 4 | [Letters of My Name](games/letters-of-my-name/README.md) | Power Name (*He-Man and the Masters of the Universe*, Netflix 2021–22) | Letter recognition, recognizing his own name |
 | 5 | [Freeze Dance](games/freeze-dance/README.md) | Lightning Freeze (*The Flash*) | Self-control, listening, moving his body |
+| 6 | [English Words](games/english-words/README.md) | Hello Hero (the hero bases of all five shows) | First English words by ear, understanding before speaking |
 
 The worlds are original: they borrow each show's kind of hero, setting and mood, never its characters, names, logos, music or look. See [Themes and art](docs/themes-and-art.md).
 
 ## How it fits together
 
-- **One app, five games.** He opens one icon and sees one big picture tile per game. Why one app and not five: [Architecture → One app or five?](docs/architecture.md#one-app-or-five)
+- **One app, six games.** He opens one icon and sees one big picture tile per game. Why one app and not five: [Architecture → One app or five?](docs/architecture.md#one-app-or-five)
 - **Foundation first.** The [foundation](app/README.md) builds the app shell, the shared kit, the parent area, offline support and deployment. Each game is then a self-contained folder in `games/`, built in its own session and pull request.
 - **Personal things stay on the tablet.** The child's name and any photos (family, his own toys) are entered in the parent area on the device and never leave it. Nothing personal belongs in this repo.
 

@@ -8,7 +8,7 @@ Instead, each game gets an **original world** that borrows a show's genre and mo
 
 For the real heroes, the parent area has **My Pictures**: the parent photographs his own toys (or family) on the tablet and assigns the photos to a game's picture slots. They stay on the device and never touch this repo.
 
-## The five worlds
+## The worlds
 
 | Game | World | Mood borrowed from | Look and palette | Never use |
 |---|---|---|---|---|
@@ -17,8 +17,9 @@ For the real heroes, the parent area has **My Pictures**: the parent photographs
 | Drive the Road | Night City Drive | *Batman* | A caped night hero's sleek midnight-blue car on glowing roads under a big moon; navy, black, warm yellow | Bats or bat shapes, pointy-eared cowls, "Gotham", the Batmobile's shape, DC names or logos |
 | Letters of My Name | Power Name | *He-Man and the Masters of the Universe* | A sunny fantasy kingdom, a young sword hero and a small friendly dragon; gold, sky blue, light stone | A skull-faced castle, armored green tigers, skeleton villains, "I have the power", He-Man's sword design, names or logos |
 | Freeze Dance | Lightning Freeze | *The Flash* | A speedster kid dancing in streaks of lightning and freezing in ice crystals; electric blue, yellow, white | A red suit with a lightning bolt in a white circle, "Flash", S.T.A.R. Labs, DC names or logos |
+| English Words | Hello Hero | The hero bases of all five shows | A bright, round hero HQ with a big window and a console, and a grown-up hero with a headset who speaks English; teal, coral, cream and gold | Any show's headquarters (the Batcave, Castle Grayskull, the turtles' lair, Spidey's WEB-Quarters, S.T.A.R. Labs), a signal shone into the sky, a "Captain" with a star emblem, any show's catchphrases or voices, faces on vehicles, word pictures that look like known characters (Simba, Thomas, Lightning McQueen, Baymax, WALL-E) |
 
-The same goes for sound: no theme tunes, catchphrases or clips from any show. All music and sound effects are generated in code.
+The same goes for sound: no theme tunes, catchphrases or clips from any show. All music and sound effects are generated in code. English Words' voice is generated with an openly licensed text-to-speech model (Kokoro-82M, Apache-2.0). It is never a recording of a person, a show's voice, or one of the voices built into macOS.
 
 ## Art style
 

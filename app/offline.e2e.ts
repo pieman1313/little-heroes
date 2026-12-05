@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { holdHome, openApp, openParentArea } from '../e2e/helpers';
+import { GAME_IDS, holdHome, openApp, openParentArea } from '../e2e/helpers';
 
 async function waitForServiceWorker(page: Page): Promise<void> {
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -42,7 +42,7 @@ test('works offline after the first launch, every game included', async ({ page,
   await context.setOffline(true);
   await page.goto('about:blank');
   await page.goto('./');
-  await expect(page.locator('.home__tile')).toHaveCount(5);
+  await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
   for (const id of ['memory-pairs', 'freeze-dance']) {
     await page.locator(`[data-game="${id}"]`).tap();
     await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
@@ -67,13 +67,7 @@ test('makes no network requests outside its own origin', async ({ page, context,
   });
 
   await openApp(page);
-  for (const id of [
-    'memory-pairs',
-    'number-race',
-    'drive-the-road',
-    'letters-of-my-name',
-    'freeze-dance',
-  ]) {
+  for (const id of GAME_IDS) {
     await page.locator(`[data-game="${id}"]`).tap();
     await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
     await holdHome(page);

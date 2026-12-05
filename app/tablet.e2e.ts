@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { holdHome, openApp, openParentArea } from '../e2e/helpers';
+import { GAME_IDS, holdHome, openApp, openParentArea } from '../e2e/helpers';
 
 test('child screens block zoom, selection, callouts and context menus', async ({ page }) => {
   await openApp(page);
@@ -90,7 +90,7 @@ test('works at the smallest and largest iPad sizes', async ({ page }) => {
     await page.setViewportSize(size);
     await page.reload();
     const tiles = page.locator('.home__tile');
-    await expect(tiles).toHaveCount(5);
+    await expect(tiles).toHaveCount(GAME_IDS.length);
     const boxes = await tiles.evaluateAll((all) =>
       all.map((t) => {
         const r = t.getBoundingClientRect();

@@ -28,6 +28,9 @@ export function checkGame(path: string, game: GameModule | undefined): string[] 
   ) {
     problems.push('howToPlay should list a few short, non-empty sentences');
   }
+  if (game.parentPanel !== undefined && typeof game.parentPanel !== 'function') {
+    problems.push('parentPanel should be () => import("./ParentPanel")');
+  }
   const { levelChange, uses } = game;
   if (levelChange !== undefined && levelChange !== 'manual') {
     const values = typeof levelChange === 'object' ? Object.values(levelChange) : [levelChange];

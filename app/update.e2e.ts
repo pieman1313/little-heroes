@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { holdHome, openApp } from '../e2e/helpers';
+import { GAME_IDS, holdHome, openApp } from '../e2e/helpers';
 
 // This test has its own server and build (see playwright.config.ts): it "deploys" a new
 // version by changing that build's service worker, which must not disturb the other tests.
@@ -57,7 +57,7 @@ test('an update deployed while a game is open waits for the home screen', async 
     await holdHome(page);
     await expect.poll(() => marked(page), { timeout: 15_000 }).toBe(false);
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.locator('.home__tile')).toHaveCount(5);
+    await expect(page.locator('.home__tile')).toHaveCount(GAME_IDS.length);
     expect(
       await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting),
     ).toBe(false);

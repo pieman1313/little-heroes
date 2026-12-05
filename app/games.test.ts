@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { GameModule } from '@kit';
 import { checkGame, gameModules, games } from './games';
 
 // Every game folder must follow the game contract in docs/architecture.md.
@@ -10,6 +11,7 @@ describe('the game contract', () => {
       'drive-the-road',
       'letters-of-my-name',
       'freeze-dance',
+      'english-words',
     ]);
   });
 
@@ -47,5 +49,7 @@ describe('the game contract', () => {
     expect(problems.join('\n')).toMatch(/howToPlay should list/);
     expect(problems.join('\n')).toMatch(/levelChange should be/);
     expect(problems.join('\n')).toMatch(/uses.name should be/);
+    const notAPanel = { ...broken, parentPanel: 'nope' } as unknown as GameModule;
+    expect(checkGame('/games/some-game/index.ts', notAPanel).join('\n')).toMatch(/parentPanel/);
   });
 });

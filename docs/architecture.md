@@ -2,7 +2,7 @@
 
 ## One app or five?
 
-One app. All five games ship inside one installable PWA whose home screen is a menu of picture tiles.
+One app. All the games ship inside one installable PWA whose home screen is a menu of picture tiles.
 
 - **Separate repos wouldn't separate anything.** Every GitHub Pages project site of an account is served from the same origin (`https://pieman1313.github.io/<repo>/`). Five repos would still be five apps on one origin, told apart only by their path. One repo is simpler to build, test and deploy.
 - **One install, one setup.** The child's name and photos are entered once and every game uses them. Separate home-screen apps can't reliably share that data on an iPad.
@@ -18,7 +18,7 @@ One app. All five games ship inside one installable PWA whose home screen is a m
 | PWA | `vite-plugin-pwa` (Workbox, generated service worker); icons generated from `public/icon.svg` with `@vite-pwa/assets-generator` (`npm run icons`; the PNGs are committed) |
 | Rendering | DOM and inline SVG, animated with CSS transforms and the Web Animations API. No game engine, no canvas library. |
 | Input | Pointer Events with pointer capture |
-| Sound | Web Audio API. All sound effects and music are synthesized in code; no audio files. |
+| Sound | Web Audio API. All sound effects and music are synthesized in code; no audio files, except English Words' MP3 voice clips, precached like everything else. |
 | Storage | IndexedDB through `idb-keyval` |
 | Routing | Hash routes (`#/`, `#/play/<game-id>`, `#/parent/...`), so deep links work offline and on GitHub Pages without server rewrites |
 | Fonts | Bundled from npm (`@fontsource/*`); no font CDNs. The app ships Andika (`theme.font.letters`), Latin and Latin Extended subsets only, which has every Romanian letter. |
@@ -56,7 +56,8 @@ little-heroes/
 │   ├── number-race/
 │   ├── drive-the-road/
 │   ├── letters-of-my-name/
-│   └── freeze-dance/
+│   ├── freeze-dance/
+│   └── english-words/
 ├── public/                  # icons and other static files
 ├── docs/
 └── .github/workflows/
@@ -101,6 +102,7 @@ export interface GameModule {
   Tile: React.ComponentType;
   pictureSlots?: PictureSlot[];
   load: () => Promise<{ default: React.ComponentType<GameProps> }>;
+  parentPanel?: () => Promise<{ default: React.ComponentType }>; // its own grown-up settings
 }
 
 export interface PictureSlot {
@@ -117,6 +119,8 @@ export interface GameProps {
 Until a game is built, the foundation leaves a placeholder (`index.ts`, `Tile.tsx`, `Game.tsx`) in its folder that shows a "coming soon" picture: the world's tile behind the kit's `SleepingHero`, and the home button. The game's session replaces it. `app/games.test.ts` checks every folder against this contract (id matches the folder, unique slot ids, at least one level…), so a mistake fails `npm test` instead of showing up on the tablet.
 
 `levelChange` tells the parent area how the level moves, so a game's page can explain it: leave it out for the usual rule (up after 3 great rounds in a row, down after 2 hard ones), give `{ upAfter, downAfter }` for other streaks (and pass the same rule to `useProgress`), or `'manual'` when only the parent sets the level. `uses` says, in one short sentence each, how the game uses the shared settings: `name` and `words` (Child page) and `music` (Sound page). The game's page shows them with their current values, along with the volume and play time that every game uses, and the Child and Sound pages list the games that use them.
+
+`parentPanel` is for settings only this game has (English Words' word groups, for example): a component loaded when the game's page in the parent area opens, shown below the level. It renders `<section className="card">` blocks with the parent area's classes (`button`, `button--primary`, `muted`, `toggle`, `field`, `chips`) and keeps its data with `useGameSettings`.
 
 `howToPlay` (required, a placeholder's too) is for a grown-up seeing the game for the first time (a parent, a grandparent): a few short items in plain English about what the child does, what the grown-up can do along, how help appears and how the game ends. The parent area lists it on the game's page under Games, with a note that every game is left by holding the house; text never appears on the child's screens.
 

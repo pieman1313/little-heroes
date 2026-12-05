@@ -4,13 +4,13 @@ These apply to every game. They come from how 4-year-olds learn and how they han
 
 ## Wordless
 
-He can't read yet, and the app has no voice. Every game must make sense from pictures, motion and sound alone.
+He can't read yet, and the app has no voice, except in English Words, where hearing English is the point. Every game must make sense from pictures, motion and sound alone. English Words adds English speech on top, never text.
 
 - **Show, don't tell.** The first time a game opens, and whenever he's idle for about 8 seconds, an animated hand (the kit's `HintHand`) demonstrates the next move.
 - **Make the goal visible.** Empty outlines show where things go; whatever should be touched next gently pulses.
 - **Sounds, not speech.** Pops, chimes, whooshes and a short fanfare carry all the feedback.
 - **Pictures for navigation.** Big picture tiles and icons: a house for home, a circular arrow for play again. Text appears only in the parent area.
-- **The adult is the voice.** Games are designed to be played together, with the adult naming numbers, letters and colors in their own language.
+- **The adult is the voice.** Games are designed to be played together, with the adult naming numbers, letters and colors in their own language. In English Words, the game says the English word and the adult echoes it.
 
 ## Big targets, simple gestures
 
