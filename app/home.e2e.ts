@@ -53,13 +53,13 @@ test('the home screen shows five wordless tiles, 3 + 2, in game order', async ({
 });
 
 for (const id of GAMES) {
-  test(`the ${id} tile opens its placeholder, and holding the house goes home`, async ({
-    page,
-  }) => {
+  test(`the ${id} tile opens its game, and holding the house goes home`, async ({ page }) => {
     await openApp(page);
     await page.locator(`[data-game="${id}"]`).tap();
     await expect(page).toHaveURL(new RegExp(`#/play/${id}$`));
-    await expect(page.getByTestId('coming-soon')).toBeVisible();
+    // Every game screen has the house, whether the game is built or still a placeholder.
+    await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
+    await expect(page.getByTestId('game-unavailable')).toHaveCount(0);
 
     // A quick tap on the house does nothing: it needs a 1-second hold.
     await page.getByRole('button', { name: 'Home', exact: true }).tap();

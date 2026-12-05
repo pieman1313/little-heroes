@@ -10,7 +10,10 @@ test('child screens block zoom, selection, callouts and context menus', async ({
 
   const screens = [
     { path: '#/', ready: page.locator('.home__tile').first() },
-    { path: '#/play/memory-pairs', ready: page.getByTestId('coming-soon') },
+    {
+      path: '#/play/memory-pairs',
+      ready: page.getByRole('button', { name: 'Home', exact: true }),
+    },
   ];
   for (const { path, ready } of screens) {
     await page.goto(`./${path}`);

@@ -5,7 +5,8 @@ import { holdHome, openApp } from '../e2e/helpers';
 // This test has its own server and build (see playwright.config.ts): it "deploys" a new
 // version by changing that build's service worker, which must not disturb the other tests.
 const SW_FILE = new URL('../dist-e2e-update/sw.js', import.meta.url);
-test.use({ baseURL: 'http://localhost:4174/little-heroes/' });
+const port = Number(process.env.E2E_PORT ?? 4173) + 1;
+test.use({ baseURL: `http://localhost:${port}/little-heroes/` });
 
 /** The same service worker with one precache revision changed: to the browser, a new version. */
 function newVersionOf(sw: string): string {
@@ -32,7 +33,7 @@ test('an update deployed while a game is open waits for the home screen', async 
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
     await page.locator('[data-game="memory-pairs"]').tap();
-    await expect(page.getByTestId('coming-soon')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
     await page.evaluate(() => {
       (window as unknown as { marker: boolean }).marker = true;
     });

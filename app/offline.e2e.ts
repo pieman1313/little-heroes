@@ -45,7 +45,7 @@ test('works offline after the first launch, every game included', async ({ page,
   await expect(page.locator('.home__tile')).toHaveCount(5);
   for (const id of ['memory-pairs', 'freeze-dance']) {
     await page.locator(`[data-game="${id}"]`).tap();
-    await expect(page.getByTestId('coming-soon')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
     await holdHome(page);
   }
   // The Romanian-ready font comes from the cache too.
@@ -75,7 +75,7 @@ test('makes no network requests outside its own origin', async ({ page, context,
     'freeze-dance',
   ]) {
     await page.locator(`[data-game="${id}"]`).tap();
-    await expect(page.getByTestId('coming-soon')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
     await holdHome(page);
   }
   await openParentArea(page);

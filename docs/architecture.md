@@ -188,6 +188,8 @@ On first launch the app asks for persistent storage (`navigator.storage.persist(
 - Unit tests (Vitest) sit next to the code as `*.test.ts`. Keep game logic in plain TypeScript (reducers, pure functions) so it's testable without React.
 - End-to-end tests (Playwright) sit in each game's folder as `*.e2e.ts` and run on WebKit and Chromium with an iPad landscape viewport and touch. They run against a production build served by `vite preview` under `/little-heroes/`, like GitHub Pages. `e2e/helpers.ts` has what most tests need: `openApp(page, '#/play/<id>?seed=1', storage)` opens the app past the first-launch welcome with optional stored values (for example a `profile`), `holdHome(page)` leaves a game, `openParentArea(page)` passes the gate, and `seedStorage`/`readStorage` reach IndexedDB directly.
 - Every test starts with empty storage, which is a first launch: the app opens the parent area at Child. `openApp` skips that.
+- Each `npm run test:e2e` builds and serves its own copy on ports 4173 and 4174 and never reuses a running server, which could be another worktree's build. To run two worktrees' suites at the same time, give one `E2E_PORT=4273`.
+- The app's own e2e tests open every game and only wait for its house button, so they pass whether a game is built or still a placeholder.
 - The kit's buttons have accessible names (never shown) for tests to find: `Home` (HomeButton), `Play again` and `Go home` (AllDone). Each home-screen tile is a button named after its game's `title`.
 - Randomness goes through the kit's seedable `random`, so tests fix it with a `seed` URL parameter.
 - Before a pull request: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`, `npm run build`.
