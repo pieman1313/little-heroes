@@ -58,6 +58,12 @@ export async function openApp(
 ): Promise<void> {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Welcome to Little Heroes' })).toBeVisible();
+  // Let the service worker finish installing first: WebKit can leave an install stuck for good
+  // when the page that started it navigates away mid-way, and the bigger the precache, the
+  // likelier that is.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker?.ready;
+  });
   await seedStorage(page, { app: { welcomed: true }, ...storage });
   await page.goto('about:blank');
   await page.goto(`./${path}`);
