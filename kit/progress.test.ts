@@ -3,6 +3,8 @@ import {
   applyRound,
   averageResult,
   clampLevel,
+  greatRoundsToGo,
+  resolveRule,
   START_PROGRESS,
   toProgress,
   type ProgressState,
@@ -83,5 +85,44 @@ describe('averageResult', () => {
     expect(averageResult(['hard', 'hard', 'ok'])).toBe('hard');
     expect(averageResult(['great', 'hard'])).toBe('ok');
     expect(averageResult([])).toBe('ok');
+  });
+});
+
+describe('a game’s own level rule', () => {
+  it('can move up sooner, or down later', () => {
+    const fast = { upAfter: 2, downAfter: 3 };
+    const after = (results: RoundResult[], from: ProgressState = { level: 3, recent: [] }) =>
+      results.reduce((state, result) => applyRound(state, result, 5, fast), from);
+    expect(after(['great']).level).toBe(3);
+    expect(after(['great', 'great'])).toEqual({ level: 4, recent: [] });
+    expect(after(['hard', 'hard']).level).toBe(3);
+    expect(after(['hard', 'hard', 'hard']).level).toBe(2);
+  });
+
+  it('fills in or fixes what a rule leaves out', () => {
+    expect(resolveRule()).toEqual({ upAfter: 3, downAfter: 2 });
+    expect(resolveRule({ upAfter: 2 })).toEqual({ upAfter: 2, downAfter: 2 });
+    expect(resolveRule({ upAfter: 0, downAfter: Number.NaN })).toEqual({
+      upAfter: 3,
+      downAfter: 2,
+    });
+  });
+
+  it('says how many great rounds are still needed', () => {
+    expect(greatRoundsToGo({ level: 1, recent: [] }, 5)).toBe(3);
+    expect(greatRoundsToGo({ level: 1, recent: ['great'] }, 5)).toBe(2);
+    expect(greatRoundsToGo({ level: 1, recent: ['great', 'ok'] }, 5)).toBe(3);
+    expect(greatRoundsToGo({ level: 1, recent: ['ok', 'great', 'great'] }, 5)).toBe(1);
+    expect(greatRoundsToGo({ level: 2, recent: ['great'] }, 5, { upAfter: 2 })).toBe(1);
+    expect(greatRoundsToGo({ level: 5, recent: [] }, 5)).toBeNull();
+  });
+
+  it('keeps the parent-facing note about the last round', () => {
+    expect(toProgress({ level: 2, recent: ['ok'], note: '  Left the road twice.  ' }, 5)).toEqual({
+      level: 2,
+      recent: ['ok'],
+      note: 'Left the road twice.',
+    });
+    expect(toProgress({ level: 2, recent: [], note: 42 }, 5)).toEqual({ level: 2, recent: [] });
   });
 });

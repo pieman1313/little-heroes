@@ -28,6 +28,18 @@ export function checkGame(path: string, game: GameModule | undefined): string[] 
   ) {
     problems.push('howToPlay should list a few short, non-empty sentences');
   }
+  const { levelChange, uses } = game;
+  if (levelChange !== undefined && levelChange !== 'manual') {
+    const values = typeof levelChange === 'object' ? Object.values(levelChange) : [levelChange];
+    if (values.some((n) => !Number.isInteger(n) || n < 1)) {
+      problems.push("levelChange should be 'manual' or { upAfter, downAfter } in whole rounds");
+    }
+  }
+  for (const [what, sentence] of Object.entries(uses ?? {})) {
+    if (typeof sentence !== 'string' || !sentence.trim()) {
+      problems.push(`uses.${what} should be a short sentence`);
+    }
+  }
   const slotIds = new Set<string>();
   for (const slot of game.pictureSlots ?? []) {
     if (!slot.id || slotIds.has(slot.id))

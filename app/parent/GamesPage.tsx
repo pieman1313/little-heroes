@@ -1,9 +1,13 @@
 import { pictureUrl, updateSlotIds, usePictureLibrary, useSlotIds } from '@kit/pictures';
-import { useProgress, type GameModule, type PictureSlot } from '@kit';
+import { greatRoundsToGo, resolveRule, toProgress } from '@kit/progress';
+import { useSettings } from '@kit/settings';
+import { storageKeys, useStored } from '@kit/storage';
+import { useProfile, useProgress, type GameModule, type PictureSlot } from '@kit';
 import { findGame, games } from '../games';
 import { strings } from '../strings';
 
 const t = strings.games;
+const nav = strings.parent.nav;
 
 /** Every game with its level, or one game's levels and picture slots. */
 export function GamesPage({ gameId }: { gameId?: string }) {
@@ -68,6 +72,7 @@ function GameDetail({ game }: { game: GameModule }) {
       </section>
       <section className="card">
         <h3>{t.levelTitle}</h3>
+        <LevelProgress game={game} />
         <ol className="levels">
           {game.levels.map((label, index) => {
             const current = level === index + 1;
@@ -94,7 +99,120 @@ function GameDetail({ game }: { game: GameModule }) {
       {game.pictureSlots?.map((slot) => (
         <SlotEditor key={slot.id} gameId={game.id} slot={slot} />
       ))}
+      <SharedSettings game={game} />
     </>
+  );
+}
+
+/** What moves this game's level, the ratings since it last moved, and the last round's note. */
+function LevelProgress({ game }: { game: GameModule }) {
+  const stored = useStored(storageKeys.progress(game.id));
+  if (game.levelChange === 'manual') return <p className="muted">{t.ruleManual}</p>;
+  const levelCount = game.levels.length;
+  const rule = resolveRule(game.levelChange);
+  const progress = toProgress(stored, levelCount);
+  const toGo = greatRoundsToGo(progress, levelCount, rule);
+  return (
+    <div className="progress" data-testid="level-progress">
+      <p className="muted">{t.ruleAuto(rule.upAfter, rule.downAfter)}</p>
+      <p className="field__label">{t.recentTitle}</p>
+      {progress.recent.length === 0 ? (
+        <p className="muted">{t.recentNone}</p>
+      ) : (
+        <ol className="ratings" aria-label={t.recentTitle}>
+          {progress.recent.map((result, i) => (
+            <li key={i} className={`rating rating--${result}`}>
+              {t.rating[result]}
+            </li>
+          ))}
+        </ol>
+      )}
+      <p>{toGo === null ? t.atTop : t.toNext(toGo)}</p>
+      {progress.note && (
+        <p>
+          <strong>{t.lastRound}:</strong> {progress.note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface SharedRow {
+  label: string;
+  value: string;
+  how?: string;
+  href: string;
+  page: string;
+}
+
+/** The settings shared by all games that this one uses, with their current values. */
+function SharedSettings({ game }: { game: GameModule }) {
+  const profile = useProfile();
+  const settings = useSettings();
+  const percent = (volume: number) => `${Math.round(volume * 100)}%`;
+  const { uses } = game;
+  const rows: SharedRow[] = [];
+  if (uses?.name) {
+    rows.push({
+      label: t.sharedName,
+      value: profile.childName || t.notSet,
+      how: uses.name,
+      href: '#/parent/child',
+      page: nav.child,
+    });
+  }
+  if (uses?.words) {
+    rows.push({
+      label: t.sharedWords,
+      value: profile.words.join(', ') || t.noWords,
+      how: uses.words,
+      href: '#/parent/child',
+      page: nav.child,
+    });
+  }
+  if (uses?.music) {
+    rows.push({
+      label: t.sharedMusic,
+      value: percent(settings.musicVolume),
+      how: uses.music,
+      href: '#/parent/sound',
+      page: nav.sound,
+    });
+  }
+  rows.push(
+    {
+      label: t.sharedVolume,
+      value: percent(settings.volume),
+      how: t.volumeEveryGame,
+      href: '#/parent/sound',
+      page: nav.sound,
+    },
+    {
+      label: t.sharedPlayTime,
+      value: settings.dailyMinutes ? t.playTimeLimit(settings.dailyMinutes) : t.playTimeNone,
+      href: '#/parent/playtime',
+      page: nav.playtime,
+    },
+  );
+  return (
+    <section className="card" aria-labelledby={`shared-${game.id}`}>
+      <h3 id={`shared-${game.id}`}>{t.sharedTitle}</h3>
+      <p className="muted">{t.sharedHelp}</p>
+      <dl className="shared">
+        {rows.map((row) => (
+          <div key={row.label} className="shared__row">
+            <dt>{row.label}</dt>
+            <dd>
+              <span className="shared__value" lang="ro">
+                {row.value}
+              </span>
+              {row.how && <span className="muted"> {row.how}</span>}{' '}
+              <a href={row.href}>{t.change(row.page)}</a>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

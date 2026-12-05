@@ -52,6 +52,8 @@ export const strings = {
     add: 'Add',
     remove: (word: string) => `Remove ${word}`,
     noWords: 'No extra words yet.',
+    usedByTitle: 'Which games use these',
+    usedByNone: 'No game uses the name or the extra words yet.',
   },
 
   pictures: {
@@ -72,6 +74,9 @@ export const strings = {
       n === 1 ? '1 more photo after this one' : `${n} more photos after this one`,
     failed: 'That photo couldn’t be opened. Try another one.',
     picture: (n: number) => `Picture ${n}`,
+    slotsTitle: 'Where pictures can appear',
+    slotsHelp: 'Choose which photos each game uses on that game’s page:',
+    slotLine: (label: string, max: number) => `${label} (up to ${max})`,
   },
 
   games: {
@@ -99,6 +104,31 @@ export const strings = {
     removeFromSlot: 'Remove',
     choose: 'Tap pictures to add them:',
     chosen: 'Chosen',
+    ruleAuto: (up: number, down: number) =>
+      `The level moves up by itself after ${up} great rounds in a row, and down after ${down} hard ones. Choosing a level here always works too.`,
+    ruleManual: 'This game’s level only changes when you choose one here.',
+    recentTitle: 'Rounds since the level last changed',
+    recentNone: 'No finished rounds at this level yet.',
+    rating: { great: 'great', ok: 'ok', hard: 'hard' },
+    toNext: (n: number) =>
+      n === 1
+        ? 'One more great round moves it up a level.'
+        : `${n} more great rounds in a row move it up a level.`,
+    atTop: 'This is the top level.',
+    lastRound: 'Last round',
+    sharedTitle: 'Shared settings this game uses',
+    sharedHelp: 'These are set for all the games at once, on their own pages.',
+    sharedName: 'Name',
+    sharedWords: 'Extra words',
+    sharedMusic: 'Music volume',
+    sharedVolume: 'Volume',
+    sharedPlayTime: 'Play time',
+    notSet: 'not set yet',
+    noWords: 'none yet',
+    volumeEveryGame: 'Every game’s sounds play at this volume.',
+    playTimeLimit: (minutes: number) => `${minutes} minutes a day, counted across all the games.`,
+    playTimeNone: 'No daily limit.',
+    change: (page: string) => `Change on ${page}`,
   },
 
   sound: {
@@ -107,11 +137,14 @@ export const strings = {
     music: 'Music volume',
     test: 'Test',
     help: 'Sound plays even when the iPad is in silent mode, so use these to turn it down.',
+    volumeEveryGame: 'Volume applies to every game’s sounds.',
+    musicUsedBy: 'Music volume is used by:',
+    musicUsedByNone: 'No game plays music yet.',
   },
 
   playtime: {
     title: 'Play time',
-    help: 'When today’s time is used up, the home screen shows a sleeping hero instead of the games until tomorrow.',
+    help: 'Time spent in any of the games counts. When today’s time is used up, the home screen shows a sleeping hero instead of the games until tomorrow.',
     limit: 'Limit play time each day',
     minutes: 'Minutes per day',
     less: 'Less',

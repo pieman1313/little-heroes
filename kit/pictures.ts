@@ -22,7 +22,7 @@ const urls = new Map<string, { bytes: ArrayBuffer; url: string }>();
 
 export function pictureUrl(picture: StoredPicture): string {
   const known = urls.get(picture.id);
-  if (known?.bytes === picture.bytes) return known.url;
+  if (known && known.bytes === picture.bytes) return known.url;
   if (known) URL.revokeObjectURL(known.url);
   const url = URL.createObjectURL(new Blob([picture.bytes], { type: picture.type }));
   urls.set(picture.id, { bytes: picture.bytes, url });
@@ -35,8 +35,21 @@ function forgetUrl(id: string): void {
   urls.delete(id);
 }
 
+const isPicture = (item: unknown): item is StoredPicture =>
+  !!item &&
+  typeof (item as StoredPicture).id === 'string' &&
+  (item as StoredPicture).bytes instanceof ArrayBuffer;
+
+/** The stored photos, skipping anything malformed (a photo is never worth a crash). */
+const checked = new WeakMap<object, readonly StoredPicture[]>();
 function asPictures(value: unknown): readonly StoredPicture[] {
-  return Array.isArray(value) ? (value as StoredPicture[]) : NO_PICTURES;
+  if (!Array.isArray(value)) return NO_PICTURES;
+  let pictures = checked.get(value);
+  if (!pictures) {
+    pictures = value.every(isPicture) ? value : value.filter(isPicture);
+    checked.set(value, pictures);
+  }
+  return pictures;
 }
 
 function asIds(value: unknown): readonly string[] {

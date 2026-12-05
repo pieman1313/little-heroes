@@ -29,6 +29,8 @@ describe('the game contract', () => {
       title: '',
       levels: [],
       howToPlay: ['  '],
+      levelChange: { upAfter: 0 },
+      uses: { name: '' },
       Tile: () => null,
       pictureSlots: [
         { id: 'a', label: 'A', max: 0 },
@@ -43,5 +45,7 @@ describe('the game contract', () => {
     expect(problems.join('\n')).toMatch(/unique id/);
     expect(problems.join('\n')).toMatch(/max of at least 1/);
     expect(problems.join('\n')).toMatch(/howToPlay should list/);
+    expect(problems.join('\n')).toMatch(/levelChange should be/);
+    expect(problems.join('\n')).toMatch(/uses.name should be/);
   });
 });

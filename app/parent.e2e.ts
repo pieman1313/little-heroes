@@ -87,7 +87,7 @@ test('pictures, picture slots, levels and volume survive reopening', async ({ pa
   await openParentArea(page);
 
   // My Pictures: add a photo, position it, save it square at 800 px.
-  await page.getByRole('link', { name: 'My Pictures' }).click();
+  await page.getByRole('link', { name: 'My Pictures', exact: true }).click();
   await page.getByTestId('picture-input').setInputFiles({
     name: 'toy.jpg',
     mimeType: 'image/jpeg',
@@ -112,7 +112,7 @@ test('pictures, picture slots, levels and volume survive reopening', async ({ pa
   ).toEqual([800, 800]);
 
   // Games: set a level and put the photo in a picture slot.
-  await page.getByRole('link', { name: 'Games' }).click();
+  await page.getByRole('link', { name: 'Games', exact: true }).click();
   await page.getByRole('link', { name: 'Settings for Memory Pairs' }).click();
   await page.getByRole('button', { name: /6 pairs/ }).click();
   await expect(page.getByRole('button', { name: /6 pairs/ })).toHaveAttribute(
@@ -123,7 +123,7 @@ test('pictures, picture slots, levels and volume survive reopening', async ({ pa
   await expect(page.getByRole('list', { name: 'Chosen' }).locator('img')).toHaveCount(1);
 
   // Sound: turn the volume down.
-  await page.getByRole('link', { name: 'Sound' }).click();
+  await page.getByRole('link', { name: 'Sound', exact: true }).click();
   await page.getByRole('slider', { name: /^Volume/ }).fill('40');
   await expect(page.getByText('40%')).toBeVisible();
   await expect.poll(() => readStorage(page, 'settings')).toMatchObject({ volume: 0.4 });
@@ -132,9 +132,9 @@ test('pictures, picture slots, levels and volume survive reopening', async ({ pa
   const reopened = await context.newPage();
   await reopened.goto('./');
   await openParentArea(reopened);
-  await reopened.getByRole('link', { name: 'My Pictures' }).click();
+  await reopened.getByRole('link', { name: 'My Pictures', exact: true }).click();
   await expect(reopened.getByRole('img', { name: 'Picture 1' })).toBeVisible();
-  await reopened.getByRole('link', { name: 'Games' }).click();
+  await reopened.getByRole('link', { name: 'Games', exact: true }).click();
   await expect(reopened.getByRole('link', { name: 'Settings for Memory Pairs' })).toContainText(
     'Level 3 of 5',
   );
@@ -144,12 +144,12 @@ test('pictures, picture slots, levels and volume survive reopening', async ({ pa
     'true',
   );
   await expect(reopened.getByRole('list', { name: 'Chosen' }).locator('img')).toHaveCount(1);
-  await reopened.getByRole('link', { name: 'Sound' }).click();
+  await reopened.getByRole('link', { name: 'Sound', exact: true }).click();
   await expect(reopened.getByRole('slider', { name: /^Volume/ })).toHaveValue('40');
   expect(await readStorage(reopened, 'progress:memory-pairs')).toEqual({ level: 3, recent: [] });
 
   // Deleting the photo takes it out of the slot too.
-  await reopened.getByRole('link', { name: 'My Pictures' }).click();
+  await reopened.getByRole('link', { name: 'My Pictures', exact: true }).click();
   await reopened.getByRole('button', { name: 'Delete picture 1' }).click();
   await reopened.getByRole('button', { name: 'Tap again to delete' }).click();
   await expect(reopened.getByText('No pictures yet.')).toBeVisible();
@@ -159,7 +159,7 @@ test('pictures, picture slots, levels and volume survive reopening', async ({ pa
 test('play time can be limited and topped up', async ({ page }) => {
   await openApp(page);
   await openParentArea(page);
-  await page.getByRole('link', { name: 'Play time' }).click();
+  await page.getByRole('link', { name: 'Play time', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Limit play time each day' }).check();
   await expect(page.getByText('30 min', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Less' }).click();
@@ -172,7 +172,7 @@ test('play time can be limited and topped up', async ({ page }) => {
 test('About shows the version and install instructions', async ({ page }) => {
   await openApp(page);
   await openParentArea(page);
-  await page.getByRole('link', { name: 'About' }).click();
+  await page.getByRole('link', { name: 'About', exact: true }).click();
   await expect(page.getByTestId('app-version')).toHaveText(/^[0-9a-f]{7}$|^dev$/);
   await expect(page.getByText(/Add to Home Screen/)).toBeVisible();
 });
@@ -180,11 +180,55 @@ test('About shows the version and install instructions', async ({ page }) => {
 test('each game page explains how to play it', async ({ page }) => {
   await openApp(page);
   await openParentArea(page);
-  await page.getByRole('link', { name: 'Games' }).click();
+  await page.getByRole('link', { name: 'Games', exact: true }).click();
   await page.getByRole('link', { name: 'Settings for Freeze Dance' }).click();
   await expect(page.getByRole('heading', { name: 'How to play' })).toBeVisible();
   await expect(
     page.getByRole('list', { name: 'How to play' }).getByRole('listitem'),
   ).not.toHaveCount(0);
   await expect(page.getByText(/hold the house in the top-left corner/i).first()).toBeVisible();
+});
+
+test('a game page shows what moves its level and how the last rounds went', async ({ page }) => {
+  await openApp(page, '#/', {
+    'progress:memory-pairs': { level: 2, recent: ['great', 'great'], note: 'Found every pair.' },
+  });
+  await openParentArea(page);
+  await page.getByRole('link', { name: 'Games', exact: true }).click();
+  await page.getByRole('link', { name: 'Settings for Memory Pairs' }).click();
+  const progress = page.getByTestId('level-progress');
+  await expect(progress).toContainText('moves up by itself after 3 great rounds in a row');
+  await expect(progress.getByRole('listitem')).toHaveText(['great', 'great']);
+  await expect(progress).toContainText('One more great round moves it up a level.');
+  await expect(progress).toContainText('Last round: Found every pair.');
+
+  // A game whose level only the parent sets says so instead.
+  await page.getByRole('link', { name: '‹ All games' }).click();
+  await page.getByRole('link', { name: 'Settings for Number Race' }).click();
+  await expect(page.getByText('only changes when you choose one here')).toBeVisible();
+  await expect(page.getByTestId('level-progress')).toHaveCount(0);
+});
+
+test('game pages show the shared settings they use, and shared pages say who uses them', async ({
+  page,
+}) => {
+  await openApp(page, '#/', { profile: { childName: 'ana', words: ['MAMA'] } });
+  await openParentArea(page);
+  await page.getByRole('link', { name: 'Games', exact: true }).click();
+  await page.getByRole('link', { name: 'Settings for Letters of My Name' }).click();
+  const shared = page.getByRole('region', { name: 'Shared settings this game uses' });
+  await expect(shared).toContainText('NameANA');
+  await expect(shared).toContainText('Extra wordsMAMA');
+  await expect(shared).toContainText('Volume80%');
+  await expect(shared).toContainText('Play timeNo daily limit.');
+  await shared.getByRole('link', { name: 'Change on Child' }).first().click();
+  await expect(page).toHaveURL(/#\/parent\/child$/);
+  await expect(
+    page.getByRole('list').filter({ hasText: 'Letters of My Name' }).getByRole('link'),
+  ).toContainText(['Letters of My Name']);
+
+  await page.getByRole('link', { name: 'Sound', exact: true }).click();
+  await expect(page.getByText('Volume applies to every game’s sounds.')).toBeVisible();
+  await page.getByRole('link', { name: 'My Pictures', exact: true }).click();
+  await expect(page.getByText('Card pictures (up to 10)')).toBeVisible();
 });

@@ -16,6 +16,7 @@ const game: GameModule = {
     'Turns pass by themselves. The first to reach the pizza on the last rooftop wins, and both players get a slice.',
     'The level doesn’t change by itself in this game: choose it below.',
   ],
+  levelChange: 'manual',
   levels: [
     '1–10, spinner 1–2, dots',
     '1–10, spinner 1–2',

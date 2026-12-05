@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { deletePicture, pictureUrl, usePictureLibrary } from '@kit/pictures';
+import { games } from '../games';
 import { strings } from '../strings';
 import { CropDialog } from './CropDialog';
 
@@ -95,6 +96,18 @@ export function PicturesPage() {
           }}
         />
       )}
+      <h3>{t.slotsTitle}</h3>
+      <p className="muted">{t.slotsHelp}</p>
+      <ul className="used-by">
+        {games
+          .filter((game) => game.pictureSlots?.length)
+          .map((game) => (
+            <li key={game.id}>
+              <a href={`#/parent/games/${game.id}`}>{game.title}</a>:{' '}
+              {game.pictureSlots?.map((slot) => t.slotLine(slot.label, slot.max)).join(', ')}
+            </li>
+          ))}
+      </ul>
     </section>
   );
 }

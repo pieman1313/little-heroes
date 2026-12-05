@@ -15,6 +15,11 @@ const game: GameModule = {
     'After two wrong tries in a row, the right stone or slot glows. The very first time, a hand shows the first move.',
     'Each word ends on a banner, with a photo in the golden frame if you’ve chosen one below; the big arrow goes on to the next word. After three words, a celebration offers to play again or go home.',
   ],
+  uses: {
+    name: 'The first word of every round is the name, spelled on the sword.',
+    words:
+      'The other two words of a round are picked from these (MAMA and TATA when there aren’t enough).',
+  },
   Tile,
   pictureSlots: [{ id: 'portrait', label: 'Portrait in the golden frame', max: 3 }],
   load: () => import('./Game'),

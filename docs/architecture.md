@@ -96,6 +96,8 @@ export interface GameModule {
   title: string;
   levels: string[];                    // parent-facing description of each level, easiest first
   howToPlay: string[];                 // parent-facing: how it's played, a few short items
+  levelChange?: 'manual' | Partial<LevelRule>; // see below; left out: up after 3 great, down after 2 hard
+  uses?: GameUses;                     // parent-facing: how it uses the name, words, music
   Tile: React.ComponentType;
   pictureSlots?: PictureSlot[];
   load: () => Promise<{ default: React.ComponentType<GameProps> }>;
@@ -113,6 +115,8 @@ export interface GameProps {
 ```
 
 Until a game is built, the foundation leaves a placeholder (`index.ts`, `Tile.tsx`, `Game.tsx`) in its folder that shows a "coming soon" picture: the world's tile behind the kit's `SleepingHero`, and the home button. The game's session replaces it. `app/games.test.ts` checks every folder against this contract (id matches the folder, unique slot ids, at least one level…), so a mistake fails `npm test` instead of showing up on the tablet.
+
+`levelChange` tells the parent area how the level moves, so a game's page can explain it: leave it out for the usual rule (up after 3 great rounds in a row, down after 2 hard ones), give `{ upAfter, downAfter }` for other streaks (and pass the same rule to `useProgress`), or `'manual'` when only the parent sets the level. `uses` says, in one short sentence each, how the game uses the shared settings: `name` and `words` (Child page) and `music` (Sound page). The game's page shows them with their current values, along with the volume and play time that every game uses, and the Child and Sound pages list the games that use them.
 
 `howToPlay` (required, a placeholder's too) is for a grown-up seeing the game for the first time (a parent, a grandparent): a few short items in plain English about what the child does, what the grown-up can do along, how help appears and how the game ends. The parent area lists it on the game's page under Games, with a note that every game is left by holding the house; text never appears on the child's screens.
 
@@ -136,7 +140,7 @@ Everything games share lives in `kit/` and is imported from `@kit`. The foundati
 | `useProfile()` | `{ childName, words }`: the child's name and extra words (family names) from the parent area, normalized as described below |
 | `normalizeName(text)`, `normalizeWords(list)` | The same normalization, for a game's own words (MAMA, TATA, ANA) |
 | `usePictures(gameId, slotId)` | Object URLs of the photos assigned to a picture slot; `[]` when there are none |
-| `useProgress(gameId, levelCount)` | `{ level, setLevel, recordRound(result) }`, where `result` is `'great' \| 'ok' \| 'hard'`. Up after 3 great rounds in a row, down after 2 hard ones; persisted. `level` is 1-based: 1 is `levels[0]`. |
+| `useProgress(gameId, levelCount, rule?)` | `{ level, setLevel, recordRound(result, note?) }`, where `result` is `'great' \| 'ok' \| 'hard'`. Up after 3 great rounds in a row, down after 2 hard ones (or `rule`'s `{ upAfter, downAfter }`); persisted. `level` is 1-based: 1 is `levels[0]`. `note` is a short parent-facing sentence about the round ("Left the road 3 times, mostly on the circle."), shown on the game's page. |
 | `averageResult(results)` | Rates a round from the ratings of its parts (shapes, words): the rounded average |
 | `useGameSettings(gameId, defaults)` | A small persisted settings object for a game: `const [settings, update] = useGameSettings(id, { … })`. `defaults` must be plain JSON; `update(patch)` saves at once. |
 | `useIdle(ms, onIdle, active?)` | Calls back after `ms` without a touch, and again every `ms` while it stays idle; paused while the app is hidden or `active` is false |
@@ -166,7 +170,7 @@ Everything personal stays in the tablet's IndexedDB, under these keys:
 | `profile` | `{ childName: string, words: string[] }`: the name as the grown-up typed it and the extra words, normalized (games read both through `useProfile`) |
 | `pictures` | `{ id, bytes, type, createdAt }[]`, newest first: photos cropped square, downscaled to at most 800 px and re-encoded as JPEG. The bytes are an `ArrayBuffer`, not a `Blob`, because WebKit can't store Blobs in IndexedDB in private browsing (or in Playwright's WebKit). |
 | `slots:<gameId>:<slotId>` | Ids of the pictures assigned to a slot, in order |
-| `progress:<gameId>` | `{ level, recent }`: the current level (1-based) and the round results since it last changed |
+| `progress:<gameId>` | `{ level, recent, note? }`: the current level (1-based), the round results since it last changed, and the game's note on the last round |
 | `settings` | `{ volume, musicVolume, dailyMinutes? }`: volumes from 0 to 1; no play-time limit when `dailyMinutes` is unset |
 | `playtime` | `{ day, usedMs, bonusMinutes }`: today's play (counted while a game is open and the app is visible) and the minutes a grown-up added |
 | `app` | `{ welcomed }`: the first-launch welcome has been shown |

@@ -1,6 +1,7 @@
 import { sfx } from '@kit';
 import { updateSettings, useSettings } from '@kit/settings';
 import { strings } from '../strings';
+import { games } from '../games';
 import { playMusicTest } from './testSounds';
 
 const t = strings.sound;
@@ -53,6 +54,26 @@ export function SoundPage() {
         onTest={playMusicTest}
       />
       <p className="muted">{t.help}</p>
+      <p className="muted">{t.volumeEveryGame}</p>
+      <MusicUsers />
     </section>
+  );
+}
+
+/** The games that play music, and how. */
+function MusicUsers() {
+  const users = games.filter((game) => game.uses?.music);
+  if (users.length === 0) return <p className="muted">{t.musicUsedByNone}</p>;
+  return (
+    <>
+      <p className="field__label">{t.musicUsedBy}</p>
+      <ul className="used-by">
+        {users.map((game) => (
+          <li key={game.id}>
+            <a href={`#/parent/games/${game.id}`}>{game.title}</a>: {game.uses?.music}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

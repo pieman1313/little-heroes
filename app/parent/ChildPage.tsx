@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { normalizeName } from '@kit/names';
 import { updateProfile, useProfile, useStoredProfile } from '@kit/profile';
+import { games } from '../games';
 import { strings } from '../strings';
 
 const t = strings.child;
@@ -103,6 +104,27 @@ export function ChildPage() {
           </ul>
         )}
       </section>
+
+      <section className="card">
+        <h2>{t.usedByTitle}</h2>
+        <UsedBy />
+      </section>
     </>
+  );
+}
+
+/** Each game that uses the name or the extra words, and how. */
+function UsedBy() {
+  const users = games.filter((game) => game.uses?.name || game.uses?.words);
+  if (users.length === 0) return <p className="muted">{t.usedByNone}</p>;
+  return (
+    <ul className="used-by">
+      {users.map((game) => (
+        <li key={game.id}>
+          <a href={`#/parent/games/${game.id}`}>{game.title}</a>:{' '}
+          {[game.uses?.name, game.uses?.words].filter(Boolean).join(' ')}
+        </li>
+      ))}
+    </ul>
   );
 }

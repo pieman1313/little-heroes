@@ -16,11 +16,39 @@ export interface GameModule {
    * Every game has one, a placeholder too.
    */
   howToPlay: string[];
+  /**
+   * How the level changes. Leave it out for the usual rule: up after 3 great rounds in a row,
+   * down after 2 hard ones, through `useProgress`. Give `{ upAfter, downAfter }` for other
+   * streaks (and pass the same rule to `useProgress`), or `'manual'` when only the parent area
+   * sets the level and the game never records rounds. The parent area explains it.
+   */
+  levelChange?: 'manual' | Partial<LevelRule>;
+  /**
+   * Parent-facing: how the game uses the shared settings, one short sentence each. The parent
+   * area shows them on the game's page, and on the Child and Sound pages.
+   */
+  uses?: GameUses;
   /** Home-screen picture, recognizable without words. */
   Tile: ComponentType;
   pictureSlots?: PictureSlot[];
   /** Each game is its own chunk: `() => import('./Game')`. */
   load: () => Promise<{ default: ComponentType<GameProps> }>;
+}
+
+/** When a level changes by itself: after this many great (up) or hard (down) rounds in a row. */
+export interface LevelRule {
+  upAfter: number;
+  downAfter: number;
+}
+
+/** How a game uses the shared settings, each as a short parent-facing sentence. */
+export interface GameUses {
+  /** The child's name, from the Child page. */
+  name?: string;
+  /** The extra words, from the Child page. */
+  words?: string;
+  /** The music volume, from the Sound page. */
+  music?: string;
 }
 
 export interface PictureSlot {
