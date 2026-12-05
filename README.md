@@ -49,11 +49,16 @@ Once the foundation is in:
 
 ```bash
 npm install
-npm run dev          # local dev server
+npm run dev          # local dev server; #/dev/kit shows every kit component
+npm run lint         # ESLint and the Prettier check (npm run format fixes formatting)
+npm run typecheck    # TypeScript
 npm test             # unit tests (Vitest)
-npm run test:e2e     # end-to-end tests (Playwright)
+npm run test:e2e     # end-to-end tests (Playwright, on a production build)
 npm run build        # production build
+npm run icons        # regenerate the app icons from public/icon.svg
 ```
+
+The first `npm run test:e2e` on a machine needs the test browsers: `npx playwright install chromium webkit`.
 
 ## Using it on a tablet
 

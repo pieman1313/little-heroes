@@ -1,6 +1,6 @@
 # Foundation: app shell, shared kit, PWA and deployment
 
-**Status:** Not started
+**Status:** Done
 
 Build this first. When it's merged, the app is live on GitHub Pages, installs on a tablet, works offline, and shows a placeholder tile for each game. The five game sessions build on it.
 

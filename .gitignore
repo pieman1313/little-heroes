@@ -6,3 +6,8 @@ coverage/
 test-results/
 playwright-report/
 .env*
+dist-e2e/
+dist-e2e-update/
+blob-report/
+playwright/.cache/
+*.tsbuildinfo

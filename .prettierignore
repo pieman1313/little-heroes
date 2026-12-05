@@ -1,0 +1,13 @@
+# The Markdown specs are written by hand; keep their formatting as it is.
+*.md
+package-lock.json
+dist
+dist-e2e
+dist-e2e-update
+dev-dist
+coverage
+playwright-report
+test-results
+blob-report
+public/*.png
+public/*.ico

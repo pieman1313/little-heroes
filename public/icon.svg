@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Little Heroes emblem: a star on a shield, sticker style. Original art. -->
+  <path d="M256 62C302 90 362 102 420 102Q440 102 440 122L440 254C440 356 358 426 256 462C154 426 72 356 72 254L72 122Q72 102 92 102C150 102 210 90 256 62Z" fill="#ffffff" stroke="#ffffff" stroke-width="56" stroke-linejoin="round"/>
+  <path d="M256 62C302 90 362 102 420 102Q440 102 440 122L440 254C440 356 358 426 256 462C154 426 72 356 72 254L72 122Q72 102 92 102C150 102 210 90 256 62Z" fill="#ff6b6b" stroke="#1d2440" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M114 142L114 250C114 300 136 340 172 370" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="20" stroke-linecap="round"/>
+  <path d="M256 152L286.6 225.9L366.3 232.2L305.5 284.1L324.2 361.8L256 320L187.8 361.8L206.5 284.1L145.7 232.2L225.4 225.9Z" fill="#ffd23f" stroke="#1d2440" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M238 214L250 188" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="12" stroke-linecap="round"/>
+</svg>

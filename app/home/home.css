@@ -1,0 +1,229 @@
+.home__background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home__cloud {
+  animation: home-drift 48s ease-in-out infinite alternate;
+}
+
+.home__cloud--b {
+  animation-duration: 64s;
+  animation-direction: alternate-reverse;
+}
+
+.home__cloud--c {
+  animation-duration: 56s;
+}
+
+@keyframes home-drift {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+
+/* The tiles live in a size container, so they can be sized from both its width and height. */
+.home__area {
+  position: absolute;
+  inset: 104px 40px 36px;
+  container-type: size;
+}
+
+.home__tiles {
+  --gap: clamp(20px, 3.2cqw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+}
+
+.home__tile {
+  /* Three per row, two rows: as big as both the width and the height allow. */
+  width: min(calc((100cqw - 2 * var(--gap)) / 3), calc((100cqh - var(--gap)) / 2 * 1.4));
+  aspect-ratio: 1.4;
+  flex: none;
+  padding: 0;
+  border: 6px solid #1d2440;
+  border-radius: 36px;
+  background: #ffffff;
+  box-shadow: 0 8px 0 rgba(29, 36, 64, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.home__tile:focus-visible {
+  outline: 6px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.home__tile-art,
+.home__tile-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home__gear {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  opacity: 0.85;
+}
+
+.home__rest {
+  position: absolute;
+  inset: 12% 18% 8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home__rest .lh-sleeping {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Parent gate ---------------------------------------------------------------------- */
+
+.gate {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 36, 64, 0.55);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  animation: gate-in 160ms ease-out both;
+}
+
+.gate__card {
+  position: relative;
+  width: min(440px, 92vw);
+  padding: 24px 28px 28px;
+  border-radius: 28px;
+  background: #ffffff;
+  color: #1d2440;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.gate__card[data-wrong='true'] {
+  animation: gate-shake 360ms ease-in-out;
+}
+
+.gate__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: #eef1f8;
+  color: #1d2440;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gate__title {
+  margin: 4px 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.gate__question {
+  margin: 0 0 12px;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gate__answer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.gate__digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 64px;
+  border: 3px solid #c9d2e6;
+  border-radius: 14px;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.gate__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.gate__key {
+  height: 64px;
+  border: 0;
+  border-radius: 16px;
+  background: #e8f4fd;
+  color: #1d2440;
+  font: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gate__key:active {
+  background: #cfe9fb;
+}
+
+.gate__key--quiet {
+  background: #f2f3f7;
+}
+
+@keyframes gate-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gate-shake {
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__cloud {
+    animation: none;
+  }
+
+  .gate__card[data-wrong='true'] {
+    animation: none;
+  }
+}
