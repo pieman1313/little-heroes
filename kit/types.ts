@@ -13,8 +13,9 @@ export interface GameModule {
   /**
    * Parent-facing: how the game is played, for a grown-up seeing it for the first time. A few
    * short items in plain English, shown as a list on the game's page in the parent area.
+   * Every game has one, a placeholder too.
    */
-  howToPlay?: string[];
+  howToPlay: string[];
   /** Home-screen picture, recognizable without words. */
   Tile: ComponentType;
   pictureSlots?: PictureSlot[];

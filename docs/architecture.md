@@ -95,7 +95,7 @@ export interface GameModule {
   order: number;
   title: string;
   levels: string[];                    // parent-facing description of each level, easiest first
-  howToPlay?: string[];                // parent-facing: how it's played, a few short items
+  howToPlay: string[];                 // parent-facing: how it's played, a few short items
   Tile: React.ComponentType;
   pictureSlots?: PictureSlot[];
   load: () => Promise<{ default: React.ComponentType<GameProps> }>;
@@ -114,7 +114,7 @@ export interface GameProps {
 
 Until a game is built, the foundation leaves a placeholder (`index.ts`, `Tile.tsx`, `Game.tsx`) in its folder that shows a "coming soon" picture: the world's tile behind the kit's `SleepingHero`, and the home button. The game's session replaces it. `app/games.test.ts` checks every folder against this contract (id matches the folder, unique slot ids, at least one level…), so a mistake fails `npm test` instead of showing up on the tablet.
 
-`howToPlay` is for a grown-up seeing the game for the first time (a parent, a grandparent): a few short items in plain English about what the child does, what the grown-up can do along, how help appears and how the game ends. The parent area lists it on the game's page under Games, with a note that every game is left by holding the house; text never appears on the child's screens.
+`howToPlay` (required, a placeholder's too) is for a grown-up seeing the game for the first time (a parent, a grandparent): a few short items in plain English about what the child does, what the grown-up can do along, how help appears and how the game ends. The parent area lists it on the game's page under Games, with a note that every game is left by holding the house; text never appears on the child's screens.
 
 Each tile is an `<svg>` that fills its card (about 1.4 : 1 landscape); the placeholder tiles use a `0 0 280 200` viewBox with `preserveAspectRatio="xMidYMid slice"`.
 

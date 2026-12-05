@@ -54,7 +54,7 @@ function GameDetail({ game }: { game: GameModule }) {
       </a>
       <section className="card">
         <h2>{game.title}</h2>
-        {game.howToPlay && game.howToPlay.length > 0 && (
+        {game.howToPlay.length > 0 && (
           <>
             <h3 id="how-to-play">{t.howToPlay}</h3>
             <ul className="how-to" aria-labelledby="how-to-play">
